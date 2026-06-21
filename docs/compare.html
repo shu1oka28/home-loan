@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>買う vs 借りる ── 総費用シミュレーション</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', sans-serif;
+      background: #f0f2f5; color: #1a1a2e; min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: white; padding: 24px 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    header h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.05em; }
+    header p { font-size: 0.85rem; color: #a8b2c8; margin-top: 4px; }
+
+    .page-nav { display: flex; gap: 8px; margin-top: 14px; }
+    .page-nav a {
+      padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 700;
+      text-decoration: none; color: #a8b2c8; background: rgba(255,255,255,0.08); transition: all 0.15s;
+    }
+    .page-nav a:hover { background: rgba(255,255,255,0.15); color: #fff; }
+    .page-nav a.active { background: #4a6fa5; color: #fff; }
+
+    .container {
+      max-width: 1220px; margin: 0 auto; padding: 24px 16px;
+      display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start;
+    }
+
+    .panel { background: white; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .panel h2 {
+      font-size: 0.95rem; font-weight: 700; color: #444; margin-bottom: 16px;
+      padding-bottom: 10px; border-bottom: 2px solid #e8eaf0;
+    }
+
+    .section-head {
+      display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 800;
+      margin: 22px 0 14px; padding: 8px 12px; border-radius: 8px;
+    }
+    .section-head:first-of-type { margin-top: 0; }
+    .section-head .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .section-buy  { background: #eef3fb; color: #2f5596; } .section-buy  .dot { background: #4a6fa5; }
+    .section-rent { background: #fdf0ec; color: #b85c3c; } .section-rent .dot { background: #e07a52; }
+    .section-common { background: #f1f3f6; color: #555; } .section-common .dot { background: #8893a5; }
+    .section-gain { background: #ecf7ef; color: #2e7d4f; } .section-gain .dot { background: #27ae60; }
+
+    .sub-head { font-size: 0.78rem; font-weight: 700; color: #888; margin: 16px 0 10px; }
+
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 0.8rem; font-weight: 600; color: #555; margin-bottom: 6px; }
+    .field .hint { font-size: 0.72rem; color: #999; font-weight: 400; margin-left: 4px; }
+
+    .input-wrap {
+      display: flex; align-items: center; border: 1.5px solid #dde1ea;
+      border-radius: 8px; overflow: hidden; transition: border-color 0.15s;
+    }
+    .input-wrap:focus-within { border-color: #4a6fa5; box-shadow: 0 0 0 3px rgba(74,111,165,0.12); }
+    .input-wrap input {
+      flex: 1; border: none; outline: none; padding: 9px 12px; font-size: 1rem;
+      font-family: inherit; background: white; text-align: right; width: 100%;
+    }
+    .input-wrap .unit { padding: 9px 12px 9px 4px; font-size: 0.85rem; color: #888; background: white; white-space: nowrap; }
+    .input-wrap.readonly { background: #f8f9fc; border-color: #e0e3ea; }
+    .input-wrap.readonly input { background: #f8f9fc; color: #666; cursor: not-allowed; }
+
+    select {
+      width: 100%; padding: 9px 12px; font-size: 0.9rem; font-family: inherit;
+      border: 1.5px solid #dde1ea; border-radius: 8px; background: white; color: #1a1a2e; cursor: pointer;
+    }
+    select:focus { outline: none; border-color: #4a6fa5; box-shadow: 0 0 0 3px rgba(74,111,165,0.12); }
+
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* セグメント（ラジオ）トグル */
+    .seg { display: flex; border: 1.5px solid #dde1ea; border-radius: 8px; overflow: hidden; }
+    .seg input { display: none; }
+    .seg label {
+      flex: 1; text-align: center; padding: 8px 4px; font-size: 0.78rem; font-weight: 600;
+      color: #888; cursor: pointer; transition: all 0.15s; margin: 0; line-height: 1.3;
+    }
+    .seg label + label { border-left: 1px solid #dde1ea; }
+    .seg input:checked + label { background: #4a6fa5; color: white; }
+    .seg.dark input:checked + label { background: #1a1a2e; color: white; }
+
+    .check-row {
+      display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #555;
+      margin-top: 4px; cursor: pointer; user-select: none;
+    }
+    .check-row input { width: 16px; height: 16px; accent-color: #4a6fa5; cursor: pointer; }
+
+    .mini-note { font-size: 0.72rem; color: #888; line-height: 1.6; margin-top: 6px; padding: 7px 10px; background: #f8f9fc; border-radius: 6px; }
+    .mini-note b { color: #555; }
+
+    /* 解説ページへのリンク（別タブで開く） */
+    .ref-link { display: inline-block; font-size: 0.72rem; font-weight: 600; color: #4a6fa5; text-decoration: none; margin-top: 8px; }
+    .ref-link:hover { text-decoration: underline; }
+
+    .computed-box {
+      background: #ecf7ef; border: 1px solid #cce9d6; border-radius: 8px; padding: 12px 14px; margin-top: 4px;
+    }
+    .computed-row { display: flex; justify-content: space-between; font-size: 0.82rem; color: #2e7d4f; padding: 3px 0; }
+    .computed-row b { font-weight: 800; }
+    .computed-row.total { border-top: 1px dashed #aed8bd; margin-top: 5px; padding-top: 7px; font-size: 0.9rem; }
+    .computed-detail { font-size: 0.7rem; color: #6a9a7c; line-height: 1.5; margin-top: 6px; }
+
+    .toggle-block { overflow: hidden; transition: max-height 0.2s ease, opacity 0.15s; max-height: 300px; opacity: 1; }
+    .toggle-block.hidden { max-height: 0; opacity: 0; margin: 0; pointer-events: none; }
+
+    .divider { height: 1px; background: #e8eaf0; margin: 18px 0; }
+
+    /* 繰上返済：一時金の行 */
+    .lump-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin-bottom: 6px; align-items: center; }
+    .lump-row .input-wrap input { padding: 7px 8px; font-size: 0.9rem; }
+    .lump-row .input-wrap .unit { padding: 7px 8px 7px 2px; font-size: 0.78rem; }
+    .lump-del { border: none; background: #f0f2f5; color: #999; border-radius: 6px; width: 30px; height: 36px; cursor: pointer; font-size: 1.1rem; line-height: 1; transition: all 0.15s; }
+    .lump-del:hover { background: #e74c3c; color: #fff; }
+    .lump-add { width: 100%; padding: 8px; border: 1.5px dashed #c5cbd6; background: #fff; color: #4a6fa5; border-radius: 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.15s; margin-top: 2px; }
+    .lump-add:hover { border-color: #4a6fa5; background: #f0f5ff; }
+
+    .right-col { display: flex; flex-direction: column; gap: 20px; }
+    .summary-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .card { background: white; border-radius: 12px; padding: 16px 18px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .card .card-label { font-size: 0.75rem; color: #888; font-weight: 600; margin-bottom: 6px; }
+    .card .card-value { font-size: 1.3rem; font-weight: 800; line-height: 1.1; }
+    .card .card-sub { font-size: 0.74rem; color: #aaa; margin-top: 5px; line-height: 1.4; }
+    .card.buy .card-value { color: #3557a0; }
+    .card.rent .card-value { color: #c0613f; }
+    .card.verdict .card-value { color: #2c3e50; }
+    .card.break .card-value { color: #27ae60; }
+    .verdict-badge { display: inline-block; font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; margin-top: 6px; }
+    .badge-buy { background: #eef3fb; color: #3557a0; }
+    .badge-rent { background: #fdf0ec; color: #c0613f; }
+
+    .chart-card { background: white; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .chart-card h2 { font-size: 0.95rem; font-weight: 700; color: #444; margin-bottom: 4px; }
+    .chart-card .chart-desc { font-size: 0.78rem; color: #aaa; margin-bottom: 16px; }
+    .chart-wrap { position: relative; height: 360px; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; }
+    .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #555; }
+    .legend-line { width: 28px; height: 3px; border-radius: 2px; }
+
+    .breakdown { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    .breakdown th, .breakdown td { padding: 9px 12px; text-align: right; border-bottom: 1px solid #eef0f5; }
+    .breakdown th:first-child, .breakdown td:first-child { text-align: left; }
+    .breakdown thead th { font-size: 0.75rem; font-weight: 700; color: #888; border-bottom: 2px solid #e8eaf0; }
+    .breakdown tbody td { color: #333; }
+    .breakdown tr.plus td.amt { color: #c0613f; }
+    .breakdown tr.minus td.amt { color: #27ae60; }
+    .breakdown tr.total td { font-weight: 800; border-top: 2px solid #e8eaf0; border-bottom: none; font-size: 0.95rem; }
+    .breakdown .group-buy td:first-child { color: #3557a0; font-weight: 700; }
+    .breakdown .group-rent td:first-child { color: #c0613f; font-weight: 700; }
+
+    .note { background: #fffbea; border-left: 4px solid #f0c040; border-radius: 0 8px 8px 0; padding: 12px 16px; font-size: 0.78rem; color: #7a6a20; line-height: 1.6; }
+
+    @media (max-width: 850px) {
+      .container { grid-template-columns: 1fr; }
+      .summary-cards { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>買う vs 借りる ── 総費用シミュレーション</h1>
+  <p>住宅ローン返済に「もらえるお金（条件から算出）」「保有コスト」を加味した購入総費用と、賃貸の総費用を比較します</p>
+  <nav class="page-nav">
+    <a href="index.html">① 残債シミュレーション</a>
+    <a href="compare.html" class="active">② 買う vs 借りる</a>
+  </nav>
+</header>
+
+<div class="container">
+
+  <!-- 入力パネル -->
+  <aside class="panel">
+    <h2>条件を入力</h2>
+
+    <!-- 共通 -->
+    <div class="section-head section-common"><span class="dot"></span>共通の前提</div>
+    <div class="field">
+      <label>比較期間 <span class="hint">（何年住むか）</span></label>
+      <div class="input-wrap"><input type="number" id="horizon" value="35" min="1" max="50" step="1"><span class="unit">年</span></div>
+    </div>
+
+    <!-- 買う -->
+    <div class="section-head section-buy"><span class="dot"></span>買う場合（購入）</div>
+    <div class="mini-note" style="margin-bottom:12px;">下記の<b>ローン条件は残債シミュレーション①と共有</b>しています。ここで変えると①にも反映されます。</div>
+
+    <div class="field">
+      <label>物件種別</label>
+      <div class="seg">
+        <input type="radio" name="ptype" id="pt-mansion" value="mansion"><label for="pt-mansion">マンション</label>
+        <input type="radio" name="ptype" id="pt-house" value="house"><label for="pt-house">一戸建て</label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>物件価格</label>
+      <div class="input-wrap"><input type="number" id="price" value="5000" min="500" max="30000" step="100"><span class="unit">万円</span></div>
+      <a class="ref-link" href="%E5%B7%9D%E5%B4%8E%E5%B8%82%E5%AE%AE%E5%89%8D%E5%8C%BA_%E7%89%A9%E4%BB%B6%E4%BE%A1%E6%A0%BC%E8%A6%8B%E9%80%9A%E3%81%97.html" target="_blank" rel="noopener">📖 川崎市宮前区の物件価格見通しを見る ↗</a>
+    </div>
+
+    <div class="field toggle-block" id="building-field">
+      <label>うち 建物代 <span class="hint">（残り＝土地代）</span></label>
+      <div class="input-wrap"><input type="number" id="building" value="1500" min="0" max="30000" step="100"><span class="unit">万円</span></div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>頭金</label>
+        <div class="input-wrap"><input type="number" id="down" value="500" min="0" max="30000" step="50"><span class="unit">万</span></div>
+      </div>
+      <div class="field">
+        <label>借入額 <span class="hint">自動</span></label>
+        <div class="input-wrap readonly"><input type="number" id="loan" value="4500" readonly><span class="unit">万</span></div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>ローンタイプ</label>
+      <div class="seg dark">
+        <input type="radio" name="ltype" id="lt-variable" value="variable"><label for="lt-variable">変動</label>
+        <input type="radio" name="ltype" id="lt-10yr" value="10yr"><label for="lt-10yr">10年固定</label>
+        <input type="radio" name="ltype" id="lt-fixed" value="fixed"><label for="lt-fixed">全期間固定</label>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>当初金利</label>
+        <div class="input-wrap"><input type="number" id="rate" value="0.5" min="0.1" max="10" step="0.05"><span class="unit">%</span></div>
+      </div>
+      <div class="field">
+        <label>返済年数</label>
+        <div class="input-wrap"><input type="number" id="years" value="35" min="5" max="50" step="1"><span class="unit">年</span></div>
+      </div>
+    </div>
+
+    <div class="field toggle-block" id="scenario-field">
+      <label>金利シナリオ <span class="hint">（将来の金利想定）</span></label>
+      <div class="seg">
+        <input type="radio" name="scenario" id="sc-good" value="good"><label for="sc-good">低金利<br>維持</label>
+        <input type="radio" name="scenario" id="sc-mid" value="mid"><label for="sc-mid">緩やか<br>上昇</label>
+        <input type="radio" name="scenario" id="sc-bad" value="bad"><label for="sc-bad">大幅<br>上昇</label>
+      </div>
+      <a class="ref-link" href="%E4%BD%8F%E5%AE%85%E3%83%AD%E3%83%BC%E3%83%B3%E9%87%91%E5%88%A9_%E5%9B%A3%E4%BF%A1%E3%82%AA%E3%83%97%E3%82%B7%E3%83%A7%E3%83%B3%E3%81%A8%E5%A4%89%E5%8B%95%E9%87%91%E5%88%A9%E8%A6%8B%E9%80%9A%E3%81%97.html" target="_blank" rel="noopener">📖 住宅ローン金利・団信と変動金利の見通しを見る ↗</a>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- 繰上返済（①と同じ共有設定。localStorage で同期） -->
+    <div class="sub-head">繰上返済 <span class="hint" style="font-weight:400;">（①と共有）</span></div>
+    <div class="field">
+      <label>繰上返済の方式</label>
+      <div class="seg dark">
+        <input type="radio" name="prepaymode" id="pp-shorten" value="shorten"><label for="pp-shorten">期間短縮</label>
+        <input type="radio" name="prepaymode" id="pp-reduce" value="reduce"><label for="pp-reduce">返済額軽減</label>
+      </div>
+      <div class="mini-note">期間短縮＝総利息が減り完済が早まる／返済額軽減＝毎月の返済が下がる。</div>
+    </div>
+    <div class="field">
+      <label>毎年の繰上返済 <span class="hint">（定額・任意）</span></label>
+      <div class="input-wrap"><input type="number" id="annualPrepay" value="0" min="0" max="10000" step="10"><span class="unit">万円/年</span></div>
+    </div>
+    <div class="field">
+      <label>一時金の繰上返済 <span class="hint">（指定年に・複数可）</span></label>
+      <div id="lump-list"></div>
+      <button type="button" class="lump-add" id="lump-add">＋ 一時金を追加</button>
+    </div>
+
+    <div class="sub-head">保有コスト</div>
+    <div class="field">
+      <label>購入時の諸費用 <span class="hint">（一度だけ）</span></label>
+      <div class="input-wrap"><input type="number" id="buyInit" value="250" min="0" max="2000" step="10"><span class="unit">万円</span></div>
+      <div class="mini-note">仲介手数料・登記・ローン事務手数料・火災保険・引越し等。新築マンション 約150〜250万、中古 約300〜450万。</div>
+      <a class="ref-link" href="%E4%BD%8F%E5%AE%85%E3%83%AD%E3%83%BC%E3%83%B3%E4%BB%A5%E5%A4%96%E3%81%A7%E3%81%8B%E3%81%8B%E3%82%8B%E8%B2%BB%E7%94%A8.html" target="_blank" rel="noopener">📖 住宅ローン以外でかかる費用を見る ↗</a>
+    </div>
+    <div class="field">
+      <label>毎月かかる費用 <span class="hint">（保有）</span></label>
+      <div class="input-wrap"><input type="number" id="buyMonthly" value="4.0" min="0" max="50" step="0.1"><span class="unit">万円/月</span></div>
+      <div class="mini-note">管理費＋修繕積立金＋駐車場＋火災保険・固定資産税の月割り等。</div>
+    </div>
+    <div class="field">
+      <label>2年ごとにかかる費用 <span class="hint">（任意）</span></label>
+      <div class="input-wrap"><input type="number" id="buyBiennial" value="0" min="0" max="500" step="1"><span class="unit">万円</span></div>
+    </div>
+
+    <!-- もらえるお金（条件から算出） -->
+    <div class="section-head section-gain"><span class="dot"></span>もらえるお金（条件から算出）</div>
+    <a class="ref-link" href="%E4%BD%8F%E5%AE%85%E5%8F%96%E5%BE%97%E3%81%A7%E3%82%82%E3%82%89%E3%81%88%E3%82%8B%E3%81%8A%E9%87%91%E3%83%BB%E6%B8%9B%E7%A8%8E%E3%81%AE%E8%A9%A6%E7%AE%97.html" target="_blank" rel="noopener">📖 もらえるお金・減税の試算を見る ↗</a>
+
+    <div class="field">
+      <label>新築 / 中古</label>
+      <div class="seg">
+        <input type="radio" name="newused" id="nu-new" value="new"><label for="nu-new">新築</label>
+        <input type="radio" name="newused" id="nu-used" value="used"><label for="nu-used">中古</label>
+      </div>
+      <div class="mini-note">中古は控除期間が<b>10年</b>・世帯上乗せなし、省エネ補助は原則対象外。新築は<b>13年</b>。</div>
+    </div>
+
+    <div class="field">
+      <label>住宅の省エネ性能</label>
+      <select id="performance">
+        <option value="gx">GX志向型住宅（最高水準）</option>
+        <option value="chouki" selected>認定長期優良・低炭素住宅</option>
+        <option value="zeh">ZEH水準省エネ住宅</option>
+        <option value="energy">省エネ基準適合住宅</option>
+        <option value="none">省エネ基準なし</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>世帯区分</label>
+      <div class="seg">
+        <input type="radio" name="household" id="hh-young" value="young"><label for="hh-young">若者夫婦・子育て</label>
+        <input type="radio" name="household" id="hh-general" value="general"><label for="hh-general">一般</label>
+      </div>
+      <div class="mini-note">夫婦いずれか40歳未満 or 19歳未満の子がいれば<b>若者夫婦・子育て</b>（控除限度・補助が上乗せ）。</div>
+    </div>
+
+    <div class="field">
+      <label>借入形態</label>
+      <div class="seg">
+        <input type="radio" name="borrow" id="bw-single" value="single"><label for="bw-single">単独</label>
+        <input type="radio" name="borrow" id="bw-pair" value="pair"><label for="bw-pair">ペア／連帯</label>
+      </div>
+      <div class="mini-note">控除は「払っている所得税＋住民税の一部」が上限。ペアにすると夫婦合算で吸収でき<b>取りこぼしを防げる</b>。</div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label>本人の年収</label>
+        <div class="input-wrap"><input type="number" id="incomeMain" value="650" min="0" max="3000" step="10"><span class="unit">万</span></div>
+      </div>
+      <div class="field toggle-block" id="income-spouse-field">
+        <label>配偶者の年収</label>
+        <div class="input-wrap"><input type="number" id="incomeSpouse" value="400" min="0" max="3000" step="10"><span class="unit">万</span></div>
+      </div>
+    </div>
+
+    <div class="field toggle-block hidden" id="ratio-field">
+      <label>本人の借入割合 <span class="hint">（残りが配偶者）</span></label>
+      <div class="input-wrap"><input type="number" id="mainRatio" value="70" min="0" max="100" step="5"><span class="unit">%</span></div>
+      <div class="mini-note">ペア／連帯時、借入額をこの割合で夫婦に分けて<b>各自の限度額・税額キャパで別々に</b>控除を算出します。</div>
+    </div>
+
+    <label class="check-row"><input type="checkbox" id="kyutou"> 給湯省エネ事業（エコキュート等）を使う <span style="color:#999;">+15万</span></label>
+
+    <div class="field" style="margin-top:12px;">
+      <label>建物分の固定資産税 <span class="hint">（年額・軽減前）</span></label>
+      <div class="input-wrap"><input type="number" id="buildingTax" value="10" min="0" max="100" step="1"><span class="unit">万円/年</span></div>
+      <div class="mini-note">新築は建物分の固定資産税が一定期間<b>1/2</b>に。「毎月かかる費用」は<b>軽減後でない通常水準</b>で入れ、軽減は別に差し引きます（二重控除を避けるため）。</div>
+    </div>
+
+    <div class="field">
+      <label>親援助（贈与）の予定額 <span class="hint">（任意・参考用）</span></label>
+      <div class="input-wrap"><input type="number" id="gift" value="0" min="0" max="5000" step="50"><span class="unit">万円</span></div>
+    </div>
+
+    <div class="computed-box" style="margin-top:12px;">
+      <div class="computed-row"><span>住宅ローン控除（<span id="ded-years">13</span>年合計）</span><b id="ded-total">—</b></div>
+      <div class="computed-row"><span>省エネ補助・給付</span><b id="sub-total">—</b></div>
+      <div class="computed-row"><span>固定資産税の新築軽減</span><b id="ptax-total">—</b></div>
+      <div class="computed-row total"><span>もらえる・減らせるお金 合計</span><b id="gain-total">—</b></div>
+      <div class="computed-detail" id="gain-detail">—</div>
+      <div class="computed-detail" id="gain-guard" style="color:#b8860b;"></div>
+      <div class="computed-detail" id="gift-note" style="color:#6a9a7c;"></div>
+    </div>
+
+    <label class="check-row" style="margin-top:12px;"><input type="checkbox" id="useResale" checked> 期末の物件価値を売却で回収して差し引く</label>
+    <div class="mini-note" style="margin-top:6px;">購入は資産が残るため、公平な比較として期末の推定売却価値（[calc.js](calc.js) の減価モデル・売却諸費用4%控除後）を「戻るお金」として差し引きます。</div>
+
+    <!-- 借りる -->
+    <div class="section-head section-rent"><span class="dot"></span>借りる場合（賃貸）</div>
+    <div class="field">
+      <label>毎月の家賃 <span class="hint">（管理費込み）</span></label>
+      <div class="input-wrap"><input type="number" id="rentMonthly" value="18" min="1" max="100" step="0.5"><span class="unit">万円/月</span></div>
+      <a class="ref-link" href="%E5%AE%B6%E8%B3%83%E3%81%A8%E7%89%A9%E4%BB%B6%E4%BE%A1%E6%A0%BC%E3%81%AE%E9%96%A2%E4%BF%82.html" target="_blank" rel="noopener">📖 家賃と物件価格の関係を見る ↗</a>
+    </div>
+    <div class="field">
+      <label>入居時の初期費用 <span class="hint">（一度だけ）</span></label>
+      <div class="input-wrap"><input type="number" id="rentInit" value="90" min="0" max="500" step="5"><span class="unit">万円</span></div>
+      <div class="mini-note">敷金・礼金・仲介手数料・前家賃等。家賃の4〜5ヶ月分が目安。</div>
+    </div>
+    <div class="field">
+      <label>2年ごとにかかる費用 <span class="hint">（更新料など）</span></label>
+      <div class="input-wrap"><input type="number" id="rentBiennial" value="18" min="0" max="200" step="1"><span class="unit">万円</span></div>
+      <div class="mini-note">更新料は「家賃1ヶ月分」が目安。住み替える年は更新料の代わりに下の初期費用が発生します。</div>
+    </div>
+
+    <div class="field">
+      <label>住み替え <span class="hint">（0＝ずっと同じ部屋）</span></label>
+      <div class="input-wrap"><input type="number" id="moveEvery" value="0" min="0" max="50" step="1"><span class="unit">年ごと</span></div>
+      <div class="mini-note">住み替えると、その都度<b>初期費用が再発生</b>し、家賃は<b>その時点の新規募集賃料（市況）</b>に乗り換わります。同じ部屋に住み続ける限り家賃は据え置かれやすい（借地借家法32条）一方、住み替えのたびに相場上昇分を被ります（→ <a href="家賃と物件価格の関係.html">調査メモ</a>）。</div>
+    </div>
+
+    <div class="field">
+      <label>居住中の家賃上昇率 <span class="hint">（据え置きが基本）</span></label>
+      <div class="input-wrap"><input type="number" id="sittingGrowth" value="0.2" min="-3" max="10" step="0.1"><span class="unit">%/年</span></div>
+      <div class="mini-note">同じ部屋に住んでいる間の家賃上昇。既存入居者は値上げが難しく粘着的なので低め（0〜0.5%）が目安。</div>
+    </div>
+
+    <div class="field">
+      <label>新規募集賃料の動き <span class="hint">（住み替え時に適用）</span></label>
+      <div class="seg">
+        <input type="radio" name="rentmode" id="rm-linked" value="linked"><label for="rm-linked">物件価格に連動</label>
+        <input type="radio" name="rentmode" id="rm-fixed" value="fixed">  <label for="rm-fixed">固定上昇率</label>
+      </div>
+    </div>
+
+    <!-- 連動モード -->
+    <div class="toggle-block" id="linked-block">
+      <div class="field-row">
+        <div class="field">
+          <label>市況の価格上昇率 <span class="hint">年</span></label>
+          <div class="input-wrap"><input type="number" id="priceGrowth" value="1.5" min="-5" max="10" step="0.1"><span class="unit">%</span></div>
+        </div>
+        <div class="field">
+          <label>連動係数 <span class="hint">パススルー</span></label>
+          <div class="input-wrap"><input type="number" id="passthrough" value="40" min="0" max="100" step="5"><span class="unit">%</span></div>
+        </div>
+      </div>
+      <div class="mini-note">新規募集賃料は物件価格の<b>遅行指数</b>で、価格ほどは上がりません。住み替え時に「価格上昇率 × 連動係数」だけ上がった相場で契約し直す想定です。連動係数の既定 40% は「価格上昇の4割だけ家賃に乗る」。<b>住み替えない場合はこの設定は効きません</b>。</div>
+    </div>
+
+    <!-- 固定モード -->
+    <div class="toggle-block hidden" id="fixed-block">
+      <div class="field">
+        <label>家賃の上昇率 <span class="hint">年</span></label>
+        <div class="input-wrap"><input type="number" id="rentGrowth" value="0.5" min="-3" max="10" step="0.1"><span class="unit">%/年</span></div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- 右側 -->
+  <div class="right-col">
+    <div class="summary-cards">
+      <div class="card buy"><div class="card-label">購入：総費用</div><div class="card-value" id="c-buy">—</div><div class="card-sub" id="c-buy-sub">—</div></div>
+      <div class="card rent"><div class="card-label">賃貸：総費用</div><div class="card-value" id="c-rent">—</div><div class="card-sub" id="c-rent-sub">—</div></div>
+      <div class="card verdict"><div class="card-label">期間トータルの差</div><div class="card-value" id="c-diff">—</div><div class="card-sub"><span class="verdict-badge" id="c-verdict">—</span></div></div>
+      <div class="card break"><div class="card-label">損益分岐点</div><div class="card-value" id="c-break">—</div><div class="card-sub" id="c-break-sub">—</div></div>
+    </div>
+
+    <div class="chart-card">
+      <h2>累積支出の推移（購入 vs 賃貸）</h2>
+      <p class="chart-desc">線が下にあるほうが「その年まで住んだ場合に安い」。交差する年が損益分岐点です。</p>
+      <div class="chart-wrap"><canvas id="compareChart"></canvas></div>
+      <div class="legend">
+        <div class="legend-item"><span class="legend-line" style="background:#4a6fa5;"></span>購入（累積支出）</div>
+        <div class="legend-item"><span class="legend-line" style="background:#e07a52;"></span>賃貸（累積支出）</div>
+        <div class="legend-item" id="legend-resale" style="display:none;"><span class="legend-line" style="background:#27ae60;"></span>購入（売却価値を差引後）</div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <h2>総費用の内訳（比較期間トータル）</h2>
+      <p class="chart-desc" id="breakdown-desc">—</p>
+      <table class="breakdown"><thead><tr><th>項目</th><th>金額</th></tr></thead><tbody id="breakdown-body"></tbody></table>
+    </div>
+
+    <div class="note">
+      ※ もらえるお金は入力条件（新築/中古・省エネ性能・世帯区分・借入形態・年収）から概算します。住宅ローン控除は「年末残高×0.7%」と「限度額」「税額キャパ（年収から概算）」の小さい方を年ごとに積み上げ。確定値は購入時の税制・公募要領で要確認。<br>
+      ※ ローン返済・残債・期末売却価値は①と同じ計算エンジン（[calc.js](calc.js)・金利シナリオ／5年125%ルール込み）を使用。<br>
+      ※ 家賃の連動は<a href="家賃と物件価格の関係.html">調査メモ</a>の通り「弱く・遅れて連動」を連動係数で表現したモデルです。実際の市況・税・売却価格は変動します。本サイトは特定金融機関の宣伝・批判を意図しません。
+    </div>
+  </div>
+</div>
+
+<script src="storage.js"></script>
+<script src="calc.js"></script>
+<script src="compare.js"></script>
+
+</body>
+</html>

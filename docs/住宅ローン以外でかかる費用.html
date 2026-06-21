@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>住宅ローン以外でかかる費用 ── マンション／戸建て</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Hiragino Sans','Yu Gothic UI','Meiryo',sans-serif;background:#f0f2f5;color:#1a1a2e;line-height:1.8}
+  .doc-header{background:linear-gradient(135deg,#1a1a2e,#16213e);color:#fff;padding:18px 24px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+  .doc-header-inner{max-width:880px;margin:0 auto}
+  .doc-header .site{font-size:.8rem;color:#a8b2c8;letter-spacing:.05em}
+  .doc-header nav{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .doc-header nav a{padding:7px 14px;border-radius:8px;font-size:.82rem;font-weight:700;text-decoration:none;color:#a8b2c8;background:rgba(255,255,255,.08);transition:all .15s}
+  .doc-header nav a:hover{background:rgba(255,255,255,.18);color:#fff}
+  main.doc{max-width:880px;margin:24px auto;padding:32px 36px;background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  main.doc h1{font-size:1.5rem;font-weight:800;margin:0 0 18px;padding-bottom:12px;border-bottom:3px solid #4a6fa5}
+  main.doc h2{font-size:1.2rem;font-weight:800;margin:32px 0 12px;padding-left:12px;border-left:5px solid #4a6fa5}
+  main.doc h3{font-size:1.05rem;font-weight:700;margin:24px 0 10px;color:#2f5596}
+  main.doc h4{font-size:.95rem;font-weight:700;margin:18px 0 8px;color:#444}
+  main.doc p{margin:10px 0}
+  main.doc ul,main.doc ol{margin:10px 0 10px 1.6em}
+  main.doc li{margin:5px 0}
+  main.doc a{color:#3557a0;text-decoration:none;border-bottom:1px solid rgba(53,87,160,.3)}
+  main.doc a:hover{border-bottom-color:#3557a0}
+  main.doc strong{color:#1a1a2e}
+  main.doc code{background:#f0f2f5;border-radius:4px;padding:1px 6px;font-size:.88em;font-family:'SFMono-Regular',Consolas,monospace;color:#c0392b}
+  main.doc hr{border:none;border-top:1px solid #e8eaf0;margin:24px 0}
+  main.doc blockquote{background:#f8f9fc;border-left:4px solid #c5cbd6;border-radius:0 8px 8px 0;padding:12px 16px;margin:14px 0;color:#555;font-size:.92rem}
+  .table-wrap{overflow-x:auto;margin:14px 0}
+  main.doc table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:480px}
+  main.doc th,main.doc td{border:1px solid #e2e5ec;padding:8px 12px;text-align:left;vertical-align:top}
+  main.doc thead th{background:#eef3fb;color:#2f5596;font-weight:700;white-space:nowrap}
+  main.doc tbody tr:nth-child(even){background:#fafbfd}
+  .doc-foot{max-width:880px;margin:0 auto 32px;padding:0 36px;font-size:.78rem;color:#aaa;text-align:center}
+</style>
+</head>
+<body>
+<header class="doc-header"><div class="doc-header-inner">
+  <div class="site">住宅購入シミュレーション ── 算出方法と数値の資料</div>
+  <nav>
+    <a href="index.html">① 残債シミュレーション</a>
+    <a href="compare.html">② 買う vs 借りる</a>
+    <a href="README.html">仕様・資料トップ</a>
+  </nav>
+</div></header>
+<main class="doc">
+<h1>住宅ローン以外でかかる費用 ── マンション／戸建て</h1>
+<blockquote>作成日: 2026-06-21<br>地区が効く項目（税率・地震保険の等地・駐車場相場など）は <strong>川崎市宮前区</strong> を前提にしています。<br>数値は調査時点（2026年6月）の一般的な相場・制度に基づく概算です。実際の額は物件・金融機関・契約条件で変わります。<br>本資料は <a href="README.html">README.md</a> の残債シミュレーションを「住宅ローン返済以外の出費」まで含めて考えるための補足です。</blockquote>
+<hr>
+<h2>0. 結論サマリー</h2>
+<p>費用は大きく <strong>(A) 売買時に一度だけかかる費用</strong> と <strong>(B) 保有中ずっとかかる費用</strong> に分かれます。</p>
+<ul><li><strong>(A) 購入時の諸費用</strong>は、<strong>中古で物件価格の6〜9%</strong>、<strong>新築で3〜7%</strong> が目安。<strong>5,000万円の中古なら約300〜450万円</strong>。原則<strong>現金</strong>で用意が必要（ローンに含められない／含めると金利が上がる項目が多い）。</li><li><strong>(B) 保有中の費用</strong>は種別で構造が大きく違う：<ul><li><strong>マンション</strong>：管理費・修繕積立金・駐車場で <strong>月3〜5.5万円</strong> ＋ 固定資産税等 <strong>年10〜18万円</strong> ＋ 火災保険。修繕積立金は<strong>築年とともに値上がりする前提</strong>で見ておく。</li><li><strong>戸建て</strong>：管理費はかからない代わりに<strong>修繕費は全額自己負担</strong>。30年で<strong>500〜800万円（設備込みで1,000万円級）</strong>を自分で積み立てる必要があり、<strong>月1〜3万円</strong>を自分用の修繕積立として確保するのが目安。</li></ul></li><li>川崎市の固定資産税・都市計画税は <strong>合計1.7%（固定1.4%＋都計0.3%）</strong>。神奈川県は地震保険の <strong>最高料率地帯（3等地）</strong> で、火災保険に地震保険を付けると割高。</li></ul>
+<blockquote>💡 <strong>マンションと戸建ての費用構造の違い（ひとことで）</strong><br>マンションは「<strong>他人と分担する代わりに毎月強制徴収</strong>（管理費・修繕積立金）」、戸建ては「<strong>強制徴収はないが、修繕は自分で計画・全額負担</strong>」。総額はどちらも大差ないことが多く、戸建ては"自分で積み立てる規律"が要る点が落とし穴。</blockquote>
+<hr>
+<h2>1. 用語の整理：共益費・管理費・修繕積立金</h2>
+<p>質問にあった「共益費」について先に整理します。</p>
+<ul><li><strong>共益費</strong>は主に<strong>賃貸</strong>で使われる言葉で、共用部の電気・清掃・エレベーター維持などの費用。<strong>分譲マンションでは「管理費」がこれに相当</strong>します（＝分譲では共益費という費目は通常ない）。</li><li><strong>管理費</strong>：日常の共用部維持（清掃・管理員・エレベーター保守・共用部光熱費・管理会社委託料など）に充てる。<strong>使い切り型</strong>。</li><li><strong>修繕積立金</strong>：十数年ごとの大規模修繕（外壁・防水・配管など）に備える<strong>積立型</strong>。長期修繕計画に沿って<strong>段階的に値上げ</strong>されるのが一般的。</li><li><strong>戸建て</strong>にはこれらの徴収はありませんが、<strong>同等の備えを自分で積み立てる</strong>必要があります（→ 第4章）。</li></ul>
+<hr>
+<h2>2. 【共通】売買時に一度だけかかる費用（購入時諸費用）</h2>
+<p>物件価格 <strong>5,000万円・借入4,500万円・中古</strong> をモデルに概算します（宮前区の駅近マンション／戸建ての中位帯を想定）。</p>
+<div class="table-wrap"><table><thead><tr><th>費目</th><th>内容・計算</th><th>価格の範囲</th><th>標準的な額（5,000万モデル）</th></tr></thead><tbody><tr><td><strong>仲介手数料</strong></td><td>中古で仲介を介す場合。上限 <code>物件価格×3%＋6万円＋消費税</code></td><td>物件価格の約3.3%（上限）</td><td><strong>約171万円</strong>（(5,000万×3%+6万)×1.1）</td></tr><tr><td><strong>印紙税（売買契約書）</strong></td><td>軽減税率（令和9年3月末まで）。1,000万超〜5,000万以下=1万円、5,000万超〜1億以下=3万円</td><td>1万〜3万円</td><td><strong>1万円</strong></td></tr><tr><td><strong>印紙税（金銭消費貸借契約書）</strong></td><td>ローン契約書。<strong>軽減なし（本則税率）</strong>。1,000万超〜5,000万以下=2万円</td><td>1万〜6万円</td><td><strong>2万円</strong></td></tr><tr><td><strong>登録免許税（所有権移転）</strong></td><td>土地=評価額×1.5%、建物（中古住宅特例）=評価額×0.3%。評価額は実勢の6〜7割程度</td><td>10万〜40万円</td><td><strong>約20〜30万円</strong></td></tr><tr><td><strong>登録免許税（抵当権設定）</strong></td><td>借入額×0.4%、住宅特例で0.1%に軽減</td><td>借入額の0.1〜0.4%</td><td><strong>約4.5万円</strong>（4,500万×0.1%）</td></tr><tr><td><strong>司法書士報酬</strong></td><td>移転・設定登記の代行・立会</td><td>8万〜15万円</td><td><strong>約10〜13万円</strong></td></tr><tr><td><strong>不動産取得税</strong></td><td>(評価額−控除)×3%。中古住宅・住宅用地の軽減で大きく減り、築浅・小規模だと0円も。神奈川県は宅地評価1/2の特例あり</td><td>0万〜40万円</td><td><strong>約0〜20万円</strong></td></tr><tr><td><strong>ローン事務手数料 or 保証料</strong></td><td>「借入額×2.2%」型 か「定額＋保証料（借入額の約2%）」型のいずれか（金融機関で選択）</td><td>借入額の約2%（数万円＋保証料型もあり）</td><td><strong>約90〜100万円</strong>（4,500万×2.2%）</td></tr><tr><td><strong>団体信用生命保険（団信）</strong></td><td>一般団信は金利込みで実質無料が主流。がん団信など特約は金利上乗せ（例 +0.1〜0.3%）</td><td>0円〜（特約は金利上乗せ）</td><td><strong>0円</strong>（特約付けると返済額に上乗せ）</td></tr><tr><td><strong>火災保険（＋地震保険）</strong></td><td>引渡し時に一括 or 年払で開始。神奈川は地震保険が割高（→第3・4章）</td><td>一括で10万〜40万円</td><td><strong>約15〜30万円</strong>（5年一括の例）</td></tr><tr><td><strong>固定資産税・都市計画税の精算金</strong></td><td>引渡し日以降分を売主へ日割り精算</td><td>数万〜十数万円</td><td><strong>約5〜15万円</strong></td></tr><tr><td><strong>引越し費用</strong></td><td>時期・距離・量で変動（繁忙期は割高）</td><td>5万〜30万円</td><td><strong>約10〜20万円</strong></td></tr><tr><td><strong>家具・家電・カーテン等</strong></td><td>買い替え分。任意</td><td>0万〜100万円超</td><td><strong>約20〜80万円</strong></td></tr><tr><td><strong>（新築マンションのみ）修繕積立基金</strong></td><td>引渡し時の一時金</td><td>20万〜80万円</td><td>中古では原則なし</td></tr></tbody></table></div>
+<p><strong>購入時諸費用の合計目安</strong></p>
+<div class="table-wrap"><table><thead><tr><th>種別</th><th>目安</th><th>5,000万モデルの概算</th></tr></thead><tbody><tr><td><strong>中古マンション／中古戸建て</strong></td><td>物件価格の <strong>6〜9%</strong></td><td><strong>約300〜450万円</strong></td></tr><tr><td><strong>新築マンション</strong></td><td>物件価格の <strong>3〜5%</strong>（仲介手数料が不要なことが多いため低め）</td><td>約150〜250万円</td></tr><tr><td><strong>新築戸建て（建売）</strong></td><td>物件価格の <strong>6〜8%</strong></td><td>約300〜400万円</td></tr></tbody></table></div>
+<blockquote>⚠️ これらは<strong>原則として現金で必要</strong>（引越し・家具を除く大半が引渡しまでに支払い）。住宅ローンと別に手元資金として確保しておくこと。「諸費用ローン」で借りられる項目もあるが金利が高め。<br>なお<strong>不動産取得税だけは引渡し後しばらく経ってから（数か月後の納税通知書で）課税</strong>されるため、引渡し時の現金とは別に、後日支払い分として残しておくこと。</blockquote>
+<hr>
+<h2>3. 【マンション】保有中にかかる費用</h2>
+<div class="table-wrap"><table><thead><tr><th>費目</th><th>内容</th><th>範囲（月額／年額）</th><th>標準的な額</th></tr></thead><tbody><tr><td><strong>管理費</strong></td><td>共用部の維持・管理会社委託料など。使い切り型</td><td>月 1.0万〜2.0万円</td><td><strong>月 約1.2万円</strong>（全国平均は月11,503円／戸＝令和5年度マンション総合調査。駐車場使用料等からの充当分を除く）</td></tr><tr><td><strong>修繕積立金</strong></td><td>大規模修繕の備え。<strong>築年とともに段階的に値上げ</strong>される前提</td><td>月 0.8万〜2.5万円（新築は安く、築古・値上げ後は高い）</td><td><strong>月 約1.3万円</strong>（全国平均は月13,054円／戸＝令和5年度マンション総合調査。長期では2万円超もあり得る）</td></tr><tr><td><strong>駐車場使用料</strong></td><td>車を持つ場合。宮前区（田園都市線沿線）は相場高め</td><td>月 1.0万〜2.5万円</td><td><strong>月 約1.5〜2万円</strong>（機械式・平置きで差）</td></tr><tr><td><strong>駐輪場・バイク置場</strong></td><td>任意</td><td>月 100〜1,000円程度</td><td>月 数百円</td></tr><tr><td><strong>固定資産税・都市計画税</strong></td><td>評価額×1.7%（固定1.4%＋都計0.3%）。住宅用地・新築建物の軽減あり。建物割合が大きいマンションは戸建てよりやや高くなりやすい</td><td>年 8万〜18万円</td><td><strong>年 約12〜15万円</strong>（5,000万モデル・軽減後の目安）</td></tr><tr><td><strong>火災保険（専有部）</strong></td><td>共用部は管理組合が付保。専有部は自分で加入。鉄筋（イ構造）は戸建て木造より割安</td><td>年 1万〜4万円</td><td><strong>年 約1.5〜3万円</strong>（地震保険込み・神奈川）</td></tr><tr><td><strong>専有部の設備更新</strong></td><td>給湯器・エアコン・キッチン・浴室・内装などは管理組合の対象外で<strong>自己負担</strong>（共用部の大規模修繕とは別）</td><td>都度（10〜20年で発生）</td><td>給湯器20〜50万円、水回り更新は各数十万〜</td></tr><tr><td><strong>インターネット一括契約等</strong></td><td>管理費に含まれる場合あり</td><td>月 0〜1,500円</td><td>管理費に内包も多い</td></tr></tbody></table></div>
+<p><strong>マンションのランニング合計目安（車あり）</strong></p>
+<ul><li>月額：管理費＋修繕積立金＋駐車場 ＝ <strong>月 約4〜5.5万円</strong>（＝ローン返済とは別。全国平均ベースで管理費約1.2万＋修繕積立金約1.3万＋駐車場1〜2万）</li><li>年額：上記×12 ＋ 固定資産税等 ＋ 火災保険 ＝ <strong>年 約60〜90万円</strong></li></ul>
+<blockquote>⚠️ 修繕積立金は新築・築浅では安く設定され、<strong>10〜15年ごとに値上げ</strong>される。購入時の額だけで判断せず、<strong>長期修繕計画と値上げ予定</strong>を必ず確認すること。積立不足のマンションは将来の一時金徴収リスクもある。</blockquote>
+<hr>
+<h2>4. 【戸建て】保有中にかかる費用</h2>
+<p>戸建ては管理費・修繕積立金の<strong>強制徴収がない</strong>代わりに、<strong>修繕を全額自己負担</strong>で計画する必要があります。</p>
+<h3>4-1. 修繕費（最重要・自己積立が必要）</h3>
+<div class="table-wrap"><table><thead><tr><th>部位</th><th>周期の目安</th><th>1回あたりの費用目安</th></tr></thead><tbody><tr><td>外壁（塗装・補修）</td><td>10〜15年ごと</td><td>80万〜200万円</td></tr><tr><td>屋根（塗装・葺き替え）</td><td>15〜30年ごと</td><td>50万〜200万円</td></tr><tr><td>防水・ベランダ</td><td>10〜15年ごと</td><td>10万〜50万円</td></tr><tr><td>給湯器</td><td>10〜15年ごと</td><td>20万〜50万円</td></tr><tr><td>キッチン・浴室・トイレ等の水回り設備</td><td>15〜25年ごと</td><td>各 50万〜150万円</td></tr><tr><td>シロアリ防除</td><td>5年ごと</td><td>10万〜25万円</td></tr><tr><td>クロス・床等の内装</td><td>10〜20年ごと</td><td>数十万〜数百万円</td></tr></tbody></table></div>
+<ul><li><strong>30年間の修繕費総額の目安：外まわり中心で約500〜800万円。内装・設備の更新まで含めると1,000万円級</strong>になることもある。</li><li><strong>自己積立の目安：建築費の年0.5〜1%、月1〜3万円</strong>。マンションの修繕積立金に相当する備えを自分でルール化するのが安全。</li></ul>
+<h3>4-2. その他の保有費用</h3>
+<div class="table-wrap"><table><thead><tr><th>費目</th><th>内容</th><th>範囲</th><th>標準的な額</th></tr></thead><tbody><tr><td><strong>固定資産税・都市計画税</strong></td><td>評価額×1.7%（固定1.4%＋都計0.3%）。小規模住宅用地（200㎡以下）の土地は課税標準が<strong>固定資産税で1/6・都市計画税で1/3</strong>に軽減。新築建物は固定資産税が当初一定期間1/2（戸建ては当初3年）</td><td>年 8万〜18万円</td><td><strong>年 約12〜18万円</strong>（土地比率が高いと土地分が効く）</td></tr><tr><td><strong>火災保険（＋地震保険）</strong></td><td>木造（ロ構造）は鉄筋より割高。神奈川は地震保険最高料率（3等地）</td><td>年 5万〜9万円（地震込み）</td><td><strong>年 約6万円前後</strong>（大手）／ネット系で5万円前後</td></tr><tr><td><strong>自己修繕積立</strong></td><td>上記4-1の備え</td><td>月 1万〜3万円</td><td><strong>月 約2〜3万円</strong>を推奨</td></tr><tr><td><strong>町内会費・自治会費</strong></td><td>地域による任意加入が多い</td><td>年 数千〜2万円</td><td>年 数千〜1万円程度</td></tr><tr><td><strong>庭・外構の維持</strong></td><td>植栽剪定・除草など</td><td>年 0〜10万円</td><td>任意。DIYなら低コスト</td></tr></tbody></table></div>
+<p><strong>戸建てのランニング合計目安</strong></p>
+<ul><li>月額：自己修繕積立 ＋（火災保険・税の月割り）＝ <strong>実質 月 約3〜5万円</strong>（修繕積立を月3万で見た場合）</li><li>年額：固定資産税等 ＋ 火災保険 ＋ 修繕積立（年24〜36万円）＝ <strong>年 約45〜65万円</strong></li></ul>
+<blockquote>⚠️ 戸建ては「毎月の固定費は安く見える」が、<strong>修繕費の谷（外壁・屋根が同時期に来る12〜15年目、25〜30年目）に数百万円が一気に必要</strong>になる。月々の積立を怠ると、その時期に大きな出費（または借入）が発生する。</blockquote>
+<hr>
+<h2>5. マンション vs 戸建て 比較（保有中の費用構造）</h2>
+<div class="table-wrap"><table><thead><tr><th>観点</th><th>マンション</th><th>戸建て</th></tr></thead><tbody><tr><td>毎月の強制固定費</td><td><strong>高め</strong>（管理費＋修繕積立金＋駐車場で月4〜5.5万円）</td><td><strong>低い</strong>（強制徴収なし）</td></tr><tr><td>修繕の負担方法</td><td>管理組合が計画・実施（強制積立）</td><td><strong>全額自己負担・自分で計画</strong></td></tr><tr><td>修繕費の見えやすさ</td><td>見えやすい（が将来値上げあり）</td><td><strong>見えにくい</strong>（自己規律が必要）</td></tr><tr><td>固定資産税の傾向</td><td>建物割合が大きくやや高めになりやすい</td><td>土地割合が大きく、住宅用地特例で土地分は軽い</td></tr><tr><td>火災・地震保険</td><td>鉄筋（イ構造）で<strong>割安</strong></td><td>木造（ロ構造）で<strong>割高</strong></td></tr><tr><td>駐車場</td><td>別料金（月1〜2.5万円）</td><td>敷地内で<strong>無料</strong>のことが多い</td></tr><tr><td>不意の大型出費</td><td>積立不足時の一時金徴収リスク</td><td>修繕の谷で数百万円が集中</td></tr></tbody></table></div>
+<p><strong>ざっくり総保有コスト</strong>：車ありマンションは<strong>年60〜90万円</strong>、戸建ては修繕積立込みで<strong>年45〜65万円</strong>程度。戸建てが安く見えるが、これは<strong>自分で月2〜3万円積み立てている前提</strong>であり、積み立てを怠ると後で破綻しやすい点に注意。</p>
+<hr>
+<h2>6. 残債シミュレーションへの示唆</h2>
+<ul><li><a href="README.html">README.md</a> のシミュレーションは<strong>ローン残債と物件価格</strong>の比較が主眼だが、実際の家計負担は<strong>上記(A)(B)が上乗せ</strong>される。</li><li>特に<strong>売却時</strong>には、本資料の購入時諸費用とは別に<strong>売却側の諸費用（仲介手数料・印紙税・抵当権抹消・譲渡所得税など）</strong>もかかる。「残債＜売却価格」でも、仲介手数料（約3.3%）等を引くと手残りがマイナスになり得るため、<strong>売却諸費用も含めた"実質手残り"</strong>で判断するのが安全。</li><li>将来の機能拡張案（任意）：シミュレーションに「毎月のランニングコスト」「売却時諸費用率（約4〜5%）」を入力できると、より実態に近い"やばさ"判定ができる。</li><li><strong>（費用ではないが参考）住宅ローン控除</strong>：要件を満たせば年末ローン残高の0.7%が最大13年間、所得税・住民税から控除される（控除上限・対象は住宅の種別＝新築/中古、省エネ性能で異なる）。上記の保有費用を一部相殺する効果があるため、家計を見るときは控除による還付も併せて考えると実態に近い。本資料の「費用」一覧には含めていない。</li></ul>
+<hr>
+<h2>出典</h2>
+<ul><li><a href="https://nakajitsu.com/column/55174p/">不動産購入時の仲介手数料の相場・計算方法（ナカジツ）</a></li><li><a href="https://furureno.jp/magazine/used-condo-closing-costs-japan">中古マンション購入の諸費用（フルリノ）</a></li><li><a href="https://shuken-renovation.jp/yomimono/column/os310/">中古マンションの登記費用・相場と内訳（SHUKEN）</a></li><li><a href="https://suumo.jp/article/oyakudachi/oyaku/ms_shinchiku/ms_money/mansion_toukihiyou/">マンション購入の登記費用（SUUMO）</a></li><li><a href="https://anabuki-m.jp/smusia/57660/">2024年国土交通省マンション総合調査の解説（あなぶき）</a></li><li><a href="https://www.kan-bo-kyo.or.jp/column/20260301/">マンション修繕積立金の相場（関防協）</a></li><li><a href="https://www.mlit.go.jp/jutakukentiku/house/content/001747009.pdf">マンションの修繕積立金に関するガイドライン（国土交通省PDF）</a></li><li><a href="https://sumai-souba.com/guides/house-maintenance-cost">一戸建てのメンテナンス費用 築年数別早見表（住まい相場ナビ）</a></li><li><a href="https://www.ryushin.co.jp/house-repair/1616/">一戸建ての修繕費の相場と内訳（RYU-SHIN）</a></li><li><a href="https://www.housedo.com/sell/media/detached-house-maintenance-cost/">一軒家の維持費 30年総額（ハウスドゥ）</a></li><li><a href="https://www.grandy.jp/article/topics/propertytax_simulation/">固定資産税のシミュレーション（グランディハウス）</a></li><li><a href="https://www.city.kawasaki.jp/230/cmsfiles/contents/0000176/176539/R7kotei_tokei_aramashi.pdf">令和7年度 川崎市 固定資産税・都市計画税のあらまし（PDF）</a></li><li><a href="https://www.city.kawasaki.jp/230/page/0000017030.html">川崎市 固定資産税・都市計画税の計算例</a></li><li><a href="https://www.pref.kanagawa.jp/zei/kenzei/a001/b011/003.html">不動産取得税 中古の軽減措置（神奈川県）</a></li><li><a href="https://www.sbishinseibank.co.jp/retail/housing/column/vol14.html">住宅ローンの手数料・保証料の相場（SBI新生銀行）</a></li><li><a href="https://www.smbc.co.jp/kojin/money-viva/housing_loan/administration-fee/">住宅ローンの事務手数料とは（三井住友銀行）</a></li><li><a href="https://www.sonysonpo.co.jp/fire/gde002.html">火災保険料の相場 一戸建て・マンション（ソニー損保）</a></li><li><a href="https://www.sonysonpo.co.jp/fire/fp018.html">地震保険料の相場（ソニー損保）</a></li><li><a href="https://www.zurich.co.jp/fire/guide/earthquake-insurance-premiums/">地震保険の保険料・必要性（チューリッヒ）</a></li></ul>
+</main>
+<p class="doc-foot">※ 本資料は調査時点の制度・相場に基づく概算です。実際の数値は物件・金融機関・市況・税制で変わります。</p>
+</body>
+</html>

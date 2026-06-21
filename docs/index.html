@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>住宅ローン残債シミュレーション</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Hiragino Sans', 'Yu Gothic UI', 'Meiryo', sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: white;
+      padding: 24px 32px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    header p {
+      font-size: 0.85rem;
+      color: #a8b2c8;
+      margin-top: 4px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 16px;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* --- 入力パネル --- */
+    .panel {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .panel h2 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #444;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e8eaf0;
+    }
+
+    .field {
+      margin-bottom: 18px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 6px;
+    }
+    .field .hint {
+      font-size: 0.72rem;
+      color: #999;
+      font-weight: 400;
+      margin-left: 4px;
+    }
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid #dde1ea;
+      border-radius: 8px;
+      overflow: hidden;
+      transition: border-color 0.15s;
+    }
+    .input-wrap:focus-within {
+      border-color: #4a6fa5;
+      box-shadow: 0 0 0 3px rgba(74,111,165,0.12);
+    }
+    .input-wrap input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 9px 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      background: white;
+      text-align: right;
+    }
+    .input-wrap .unit {
+      padding: 9px 12px 9px 4px;
+      font-size: 0.85rem;
+      color: #888;
+      background: white;
+      white-space: nowrap;
+    }
+
+    /* 物件種別トグル */
+    .toggle-group {
+      display: flex;
+      border: 1.5px solid #dde1ea;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .toggle-group input[type="radio"] { display: none; }
+    .toggle-group label {
+      flex: 1;
+      text-align: center;
+      padding: 9px 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #888;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin: 0;
+    }
+    .toggle-group input[type="radio"]:checked + label {
+      background: #4a6fa5;
+      color: white;
+    }
+
+    /* 金利タイプ・シナリオ */
+    .loan-type-group {
+      display: flex;
+      border: 1.5px solid #dde1ea;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .loan-type-group input[type="radio"] { display: none; }
+    .loan-type-group label {
+      flex: 1;
+      text-align: center;
+      padding: 8px 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #888;
+      cursor: pointer;
+      transition: all 0.15s;
+      margin: 0;
+      line-height: 1.3;
+    }
+    .loan-type-group label + label { border-left: 1px solid #dde1ea; }
+    .loan-type-group input[type="radio"]:checked + label {
+      background: #1a1a2e;
+      color: white;
+    }
+
+    .scenario-section {
+      overflow: hidden;
+      transition: max-height 0.25s ease, opacity 0.2s;
+      max-height: 200px;
+      opacity: 1;
+    }
+    .scenario-section.hidden {
+      max-height: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .scenario-btns {
+      display: flex;
+      gap: 6px;
+    }
+    .scenario-btn {
+      flex: 1;
+      padding: 8px 4px;
+      border-radius: 7px;
+      border: 1.5px solid;
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+      line-height: 1.3;
+      background: white;
+    }
+    .scenario-btn.good  { border-color: #27ae60; color: #27ae60; }
+    .scenario-btn.mid   { border-color: #f39c12; color: #f39c12; }
+    .scenario-btn.bad   { border-color: #e74c3c; color: #e74c3c; }
+    .scenario-btn.good.active  { background: #27ae60; color: white; }
+    .scenario-btn.mid.active   { background: #f39c12; color: white; }
+    .scenario-btn.bad.active   { background: #e74c3c; color: white; }
+
+    .scenario-desc {
+      margin-top: 7px;
+      font-size: 0.72rem;
+      color: #888;
+      line-height: 1.5;
+      padding: 6px 10px;
+      background: #f8f9fc;
+      border-radius: 6px;
+    }
+
+    .rate-sub-label {
+      font-size: 0.72rem;
+      color: #aaa;
+      margin-top: 4px;
+    }
+
+    /* 解説ページへのリンク（別タブで開く） */
+    .ref-link {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #4a6fa5;
+      text-decoration: none;
+      margin-top: 8px;
+    }
+    .ref-link:hover { text-decoration: underline; }
+
+    .model-note {
+      font-size: 0.72rem;
+      color: #888;
+      line-height: 1.7;
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: #f8f9fc;
+      border-radius: 6px;
+    }
+    .model-note strong {
+      color: #555;
+    }
+
+    .divider {
+      height: 1px;
+      background: #e8eaf0;
+      margin: 20px 0;
+    }
+
+    /* 繰上返済：一時金の行 */
+    .lump-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 6px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+    .lump-row .input-wrap input { padding: 7px 8px; font-size: 0.9rem; }
+    .lump-row .input-wrap .unit { padding: 7px 8px 7px 2px; font-size: 0.78rem; }
+    .lump-del {
+      border: none; background: #f0f2f5; color: #999; border-radius: 6px;
+      width: 30px; height: 36px; cursor: pointer; font-size: 1.1rem; line-height: 1;
+      transition: all 0.15s;
+    }
+    .lump-del:hover { background: #e74c3c; color: #fff; }
+    .lump-add {
+      width: 100%; padding: 8px; border: 1.5px dashed #c5cbd6; background: #fff;
+      color: #4a6fa5; border-radius: 8px; font-size: 0.82rem; font-weight: 700;
+      cursor: pointer; font-family: inherit; transition: all 0.15s; margin-top: 2px;
+    }
+    .lump-add:hover { border-color: #4a6fa5; background: #f0f5ff; }
+
+    .btn-run {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #4a6fa5, #3557a0);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn-run:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-run:active { transform: translateY(0); }
+
+    /* --- 右側コンテンツ --- */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* サマリーカード */
+    .summary-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .card .card-label {
+      font-size: 0.75rem;
+      color: #888;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .card .card-value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .card .card-sub {
+      font-size: 0.75rem;
+      color: #aaa;
+      margin-top: 4px;
+    }
+    .card.danger .card-value { color: #e74c3c; }
+    .card.safe .card-value { color: #27ae60; }
+    .card.neutral .card-value { color: #2c3e50; }
+
+    /* チャートカード */
+    .chart-card {
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .chart-card h2 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #444;
+      margin-bottom: 4px;
+    }
+    .chart-card .chart-desc {
+      font-size: 0.78rem;
+      color: #aaa;
+      margin-bottom: 16px;
+    }
+    .chart-wrap {
+      position: relative;
+      height: 380px;
+    }
+
+    /* 凡例 */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: #555;
+    }
+    .legend-line {
+      width: 28px;
+      height: 3px;
+      border-radius: 2px;
+    }
+    .legend-line.dashed {
+      background: repeating-linear-gradient(
+        90deg,
+        currentColor 0px,
+        currentColor 6px,
+        transparent 6px,
+        transparent 10px
+      );
+      height: 0;
+      border-top: 3px dashed;
+    }
+
+    /* 返済額の推移テーブル */
+    .payment-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    .payment-table th,
+    .payment-table td {
+      padding: 10px 12px;
+      text-align: right;
+      border-bottom: 1px solid #eef0f5;
+    }
+    .payment-table th:first-child,
+    .payment-table td:first-child {
+      text-align: left;
+    }
+    .payment-table thead th {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #888;
+      border-bottom: 2px solid #e8eaf0;
+    }
+    .payment-table tbody td {
+      color: #333;
+    }
+    .payment-table tbody tr.is-current {
+      background: #f0f5ff;
+    }
+    .payment-table .pay-amount {
+      font-weight: 700;
+    }
+    .payment-table .ratio-up {
+      color: #e74c3c;
+      font-weight: 700;
+    }
+    .payment-table .ratio-flat {
+      color: #aaa;
+    }
+
+    /* 注記 */
+    .note {
+      background: #fffbea;
+      border-left: 4px solid #f0c040;
+      border-radius: 0 8px 8px 0;
+      padding: 12px 16px;
+      font-size: 0.78rem;
+      color: #7a6a20;
+      line-height: 1.6;
+    }
+
+    /* ページ切替ナビ */
+    .page-nav {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .page-nav a {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-decoration: none;
+      color: #a8b2c8;
+      background: rgba(255,255,255,0.08);
+      transition: all 0.15s;
+    }
+    .page-nav a:hover { background: rgba(255,255,255,0.15); color: #fff; }
+    .page-nav a.active { background: #4a6fa5; color: #fff; }
+
+    @media (max-width: 800px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+      .summary-cards {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>住宅ローン残債シミュレーション</h1>
+  <p>売却時に残債が物件価格を上回る「アンダーウォーター」リスクを可視化します</p>
+  <nav class="page-nav">
+    <a href="index.html" class="active">① 残債シミュレーション</a>
+    <a href="compare.html">② 買う vs 借りる</a>
+  </nav>
+</header>
+
+<div class="container">
+
+  <!-- 入力パネル -->
+  <aside class="panel">
+    <h2>条件を入力</h2>
+
+    <div class="field">
+      <label>物件種別</label>
+      <div class="toggle-group">
+        <input type="radio" name="type" id="type-mansion" value="mansion" checked>
+        <label for="type-mansion">マンション</label>
+        <input type="radio" name="type" id="type-house" value="house">
+        <label for="type-house">一戸建て</label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>住宅価格 <span class="hint">（購入時）</span></label>
+      <div class="input-wrap">
+        <input type="number" id="price-input" value="6000" min="500" max="30000" step="100">
+        <span class="unit">万円</span>
+      </div>
+      <a class="ref-link" href="%E5%B7%9D%E5%B4%8E%E5%B8%82%E5%AE%AE%E5%89%8D%E5%8C%BA_%E7%89%A9%E4%BB%B6%E4%BE%A1%E6%A0%BC%E8%A6%8B%E9%80%9A%E3%81%97.html" target="_blank" rel="noopener">📖 川崎市宮前区の物件価格見通しを見る ↗</a>
+      <div class="model-note" id="mansion-note">
+        <strong>物件価格の前提（マンション）</strong><br>
+        <strong>標準</strong> … 築年数とともに緩やかに減価し、購入時の約66%を下限に近づく（例：5年で約85%、35年で約66%）<br>
+        <strong>上昇ケース</strong> … 標準に市況上昇を上乗せ（年 +1.6%）<br>
+        <strong>下落ケース</strong> … 標準に市況下落を上乗せ（年 −3.5%、下限は標準の18%）
+      </div>
+    </div>
+
+    <!-- 建物代（一戸建て時のみ表示） -->
+    <div class="field" id="building-field" style="display:none;">
+      <label>うち 建物代 <span class="hint">（残り＝土地代）</span></label>
+      <div class="input-wrap">
+        <input type="number" id="building-input" value="1500" min="0" max="30000" step="100">
+        <span class="unit">万円</span>
+      </div>
+      <div class="rate-sub-label" id="land-sub">土地代：3,500万円（市況で変動）</div>
+      <div class="model-note">
+        <strong>建物</strong>：22年で残価10%まで定額償却（以降は横ばい）。市況に左右されません。<br>
+        <strong>土地</strong>（市況で変動）：<br>
+        ・標準 … 購入時の価格を維持（横ばい）<br>
+        ・良いケース … 年 +1.2% で上昇<br>
+        ・悪いケース … 年 −2.2% で下落（下限は購入時の45%）
+      </div>
+    </div>
+
+    <div class="field">
+      <label>頭金</label>
+      <div class="input-wrap">
+        <input type="number" id="downpayment-input" value="500" min="0" max="10000" step="50">
+        <span class="unit">万円</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>借入金額 <span class="hint">（自動計算）</span></label>
+      <div class="input-wrap" style="background:#f8f9fc; border-color:#e0e3ea;">
+        <input type="number" id="loanamount-input" value="4500" readonly style="background:#f8f9fc; color:#666; cursor:not-allowed;">
+        <span class="unit">万円</span>
+      </div>
+    </div>
+
+    <!-- 金利タイプ -->
+    <div class="field">
+      <label>ローンタイプ</label>
+      <div class="loan-type-group">
+        <input type="radio" name="loantype" id="lt-variable" value="variable" checked>
+        <label for="lt-variable">変動金利</label>
+        <input type="radio" name="loantype" id="lt-10yr" value="10yr">
+        <label for="lt-10yr">10年固定</label>
+        <input type="radio" name="loantype" id="lt-fixed" value="fixed">
+        <label for="lt-fixed">全期間固定</label>
+      </div>
+    </div>
+
+    <!-- 現在の金利 -->
+    <div class="field">
+      <label id="rate-label">現在の金利（変動）</label>
+      <div class="input-wrap">
+        <input type="number" id="rate-input" value="0.5" min="0.1" max="10" step="0.1">
+        <span class="unit">%</span>
+      </div>
+      <div class="rate-sub-label" id="rate-sub">※ 2026年6月時点の主要行目安</div>
+      <a class="ref-link" href="%E4%BD%8F%E5%AE%85%E3%83%AD%E3%83%BC%E3%83%B3%E9%87%91%E5%88%A9_%E5%9B%A3%E4%BF%A1%E3%82%AA%E3%83%97%E3%82%B7%E3%83%A7%E3%83%B3%E3%81%A8%E5%A4%89%E5%8B%95%E9%87%91%E5%88%A9%E8%A6%8B%E9%80%9A%E3%81%97.html" target="_blank" rel="noopener">📖 住宅ローン金利・団信と変動金利の見通しを見る ↗</a>
+    </div>
+
+    <!-- 金利シナリオ（変動・10年固定のみ） -->
+    <div class="field scenario-section" id="scenario-section">
+      <label>金利シナリオ <span class="hint">（将来の金利変化の想定）</span></label>
+      <div class="scenario-btns">
+        <button class="scenario-btn good" onclick="selectScenario('good')">低金利<br>維持</button>
+        <button class="scenario-btn mid active" onclick="selectScenario('mid')">緩やか<br>上昇</button>
+        <button class="scenario-btn bad" onclick="selectScenario('bad')">大幅<br>上昇</button>
+      </div>
+      <div class="scenario-desc" id="scenario-desc">
+        【緩やか上昇】5年ごとに0.5%ずつ上昇し、最終的に約2.0%で推移と想定
+      </div>
+    </div>
+
+    <!-- 返済額の見直し方式（変動・10年固定のみ） -->
+    <div class="field scenario-section" id="payrule-section">
+      <label>返済額の見直し方式 <span class="hint">（金利上昇時の反映ルール）</span></label>
+      <div class="loan-type-group">
+        <input type="radio" name="payrule" id="pr-standard" value="standard" checked>
+        <label for="pr-standard">大手銀行方式<br>(5年・125%)</label>
+        <input type="radio" name="payrule" id="pr-none" value="none">
+        <label for="pr-none">ネット銀行方式<br>(半年ごと)</label>
+      </div>
+      <div class="rate-sub-label" id="payrule-sub">※ 5年ルール・125%ルールで返済額の急増を緩和（未払利息が発生しうる）</div>
+    </div>
+
+    <div class="field">
+      <label>ローン年数</label>
+      <div class="input-wrap">
+        <input type="number" id="loanyears-input" value="35" min="5" max="50" step="1">
+        <span class="unit">年</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- 繰上返済 -->
+    <div class="field">
+      <label>繰上返済の方式</label>
+      <div class="loan-type-group">
+        <input type="radio" name="prepaymode" id="pp-shorten" value="shorten" checked>
+        <label for="pp-shorten">期間短縮</label>
+        <input type="radio" name="prepaymode" id="pp-reduce" value="reduce">
+        <label for="pp-reduce">返済額軽減</label>
+      </div>
+      <div class="rate-sub-label">期間短縮＝総利息が減り完済が早まる／返済額軽減＝毎月の返済が下がる</div>
+    </div>
+
+    <div class="field">
+      <label>毎年の繰上返済 <span class="hint">（定額・任意）</span></label>
+      <div class="input-wrap">
+        <input type="number" id="annual-prepay-input" value="0" min="0" max="10000" step="10">
+        <span class="unit">万円/年</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>一時金の繰上返済 <span class="hint">（指定年に・複数可）</span></label>
+      <div id="lump-list"></div>
+      <button type="button" class="lump-add" id="lump-add">＋ 一時金を追加</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field">
+      <label>現在 何年目か <span class="hint">（グラフに現在地を表示）</span></label>
+      <div class="input-wrap">
+        <input type="number" id="currentyear-input" value="5" min="1" max="50" step="1">
+        <span class="unit">年目</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 右側 -->
+  <div class="right-col">
+
+    <!-- サマリーカード -->
+    <div class="summary-cards">
+      <div class="card neutral" id="card-balance">
+        <div class="card-label">現在のローン残債</div>
+        <div class="card-value">—</div>
+        <div class="card-sub" id="card-balance-sub">—</div>
+      </div>
+      <div class="card neutral" id="card-price">
+        <div class="card-label">現在の推定物件価格</div>
+        <div class="card-value">—</div>
+        <div class="card-sub">標準パターン</div>
+      </div>
+      <div class="card neutral" id="card-gap">
+        <div class="card-label">現在の余裕</div>
+        <div class="card-value">—</div>
+        <div class="card-sub" id="card-gap-sub">—</div>
+      </div>
+      <div class="card neutral" id="card-payment">
+        <div class="card-label">月々の返済額</div>
+        <div class="card-value">—</div>
+        <div class="card-sub" id="card-payment-sub">—</div>
+      </div>
+      <div class="card safe" id="card-gain">
+        <div class="card-label">もらえるお金 <span style="font-weight:400;color:#aaa;">（条件は②）</span></div>
+        <div class="card-value">—</div>
+        <div class="card-sub" id="card-gain-sub">—</div>
+        <a class="ref-link" href="%E4%BD%8F%E5%AE%85%E5%8F%96%E5%BE%97%E3%81%A7%E3%82%82%E3%82%89%E3%81%88%E3%82%8B%E3%81%8A%E9%87%91%E3%83%BB%E6%B8%9B%E7%A8%8E%E3%81%AE%E8%A9%A6%E7%AE%97.html" target="_blank" rel="noopener">📖 もらえるお金・減税の試算を見る ↗</a>
+      </div>
+    </div>
+
+    <!-- グラフ -->
+    <div class="chart-card">
+      <h2>ローン残債 vs 物件価格の推移</h2>
+      <p class="chart-desc">残債ラインが物件価格ラインを上回ると「売るに売れない」状態（アンダーウォーター）になります</p>
+      <div class="chart-wrap">
+        <canvas id="mainChart"></canvas>
+      </div>
+      <div class="legend" id="chart-legend">
+        <!-- JS で動的に生成 -->
+      </div>
+    </div>
+
+    <!-- 注記 -->
+    <div class="note">
+      ※ 本シミュレーションは参考値であり、実際の売却価格や残債は金融機関・市況・物件状況によって異なります。<br>
+      ※ 物件価格の下落パターンは過去の市場データをもとにした参考モデルです。将来の価格を保証するものではありません。<br>
+      ※ 本サイトは特定の金融機関の宣伝・批判を意図するものではありません。
+    </div>
+
+    <!-- 返済額の推移テーブル -->
+    <div class="chart-card">
+      <h2>月々の返済額の推移</h2>
+      <p class="chart-desc" id="payment-table-desc">返済額が変わるタイミングごとに表示します</p>
+      <table class="payment-table">
+        <thead>
+          <tr>
+            <th>適用期間</th>
+            <th>適用金利</th>
+            <th>月々の返済額</th>
+            <th>当初比</th>
+          </tr>
+        </thead>
+        <tbody id="payment-table-body"><!-- JS で生成 --></tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+
+<script src="storage.js"></script>
+<script src="calc.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>

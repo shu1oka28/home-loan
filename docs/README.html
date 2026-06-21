@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>住宅ローンの残債シミュレーション</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Hiragino Sans','Yu Gothic UI','Meiryo',sans-serif;background:#f0f2f5;color:#1a1a2e;line-height:1.8}
+  .doc-header{background:linear-gradient(135deg,#1a1a2e,#16213e);color:#fff;padding:18px 24px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+  .doc-header-inner{max-width:880px;margin:0 auto}
+  .doc-header .site{font-size:.8rem;color:#a8b2c8;letter-spacing:.05em}
+  .doc-header nav{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .doc-header nav a{padding:7px 14px;border-radius:8px;font-size:.82rem;font-weight:700;text-decoration:none;color:#a8b2c8;background:rgba(255,255,255,.08);transition:all .15s}
+  .doc-header nav a:hover{background:rgba(255,255,255,.18);color:#fff}
+  main.doc{max-width:880px;margin:24px auto;padding:32px 36px;background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  main.doc h1{font-size:1.5rem;font-weight:800;margin:0 0 18px;padding-bottom:12px;border-bottom:3px solid #4a6fa5}
+  main.doc h2{font-size:1.2rem;font-weight:800;margin:32px 0 12px;padding-left:12px;border-left:5px solid #4a6fa5}
+  main.doc h3{font-size:1.05rem;font-weight:700;margin:24px 0 10px;color:#2f5596}
+  main.doc h4{font-size:.95rem;font-weight:700;margin:18px 0 8px;color:#444}
+  main.doc p{margin:10px 0}
+  main.doc ul,main.doc ol{margin:10px 0 10px 1.6em}
+  main.doc li{margin:5px 0}
+  main.doc a{color:#3557a0;text-decoration:none;border-bottom:1px solid rgba(53,87,160,.3)}
+  main.doc a:hover{border-bottom-color:#3557a0}
+  main.doc strong{color:#1a1a2e}
+  main.doc code{background:#f0f2f5;border-radius:4px;padding:1px 6px;font-size:.88em;font-family:'SFMono-Regular',Consolas,monospace;color:#c0392b}
+  main.doc hr{border:none;border-top:1px solid #e8eaf0;margin:24px 0}
+  main.doc blockquote{background:#f8f9fc;border-left:4px solid #c5cbd6;border-radius:0 8px 8px 0;padding:12px 16px;margin:14px 0;color:#555;font-size:.92rem}
+  .table-wrap{overflow-x:auto;margin:14px 0}
+  main.doc table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:480px}
+  main.doc th,main.doc td{border:1px solid #e2e5ec;padding:8px 12px;text-align:left;vertical-align:top}
+  main.doc thead th{background:#eef3fb;color:#2f5596;font-weight:700;white-space:nowrap}
+  main.doc tbody tr:nth-child(even){background:#fafbfd}
+  .doc-foot{max-width:880px;margin:0 auto 32px;padding:0 36px;font-size:.78rem;color:#aaa;text-align:center}
+</style>
+</head>
+<body>
+<header class="doc-header"><div class="doc-header-inner">
+  <div class="site">住宅購入シミュレーション ── 算出方法と数値の資料</div>
+  <nav>
+    <a href="index.html">① 残債シミュレーション</a>
+    <a href="compare.html">② 買う vs 借りる</a>
+    <a href="README.html">仕様・資料トップ</a>
+  </nav>
+</div></header>
+<main class="doc">
+<h1>住宅ローンの残債シミュレーション</h1>
+<p>住宅ローンを売却するとき、残債が価格を下回ると売却が難しくなることが知られています。</p>
+<p>そこで、住宅ローンの残債が各時期でいくらになるかと、価格の下がり幅を標準パターン、悪いパターン、良いパターンの3パターンくらいでグラフで重ね合わせて、どの程度やばいか確認したいと思います。</p>
+<p>入力項目は住宅価格、金利、年数を入力する形式です。（claude codeへ：ほかにも考慮したほうがいい数値があれば、追加してこのREADME.mdも書き換えてね）</p>
+<p>この資料では特定の金融機関の宣伝や批判をする意図ではないため、金融機関はA, B, Cと仮称にします。(claude codeは作るとき必ず守ってね。)</p>
+<hr>
+<h2>物件価値の計算方法</h2>
+<p>物件価格は「標準・上昇ケース・下落ケース」の3パターンで試算します。物件種別（マンション／一戸建て）でモデルが異なります。<br>以下の <code>t</code> は購入からの経過年数です。実装は <a href="calc.js">calc.js</a> の <code>propertyPriceSeries</code> にあります。</p>
+<blockquote>⚠️ これらの係数（減価率・市況の上下率・下限値など）はあくまで参考モデルの仮定です。将来の価格を保証するものではなく、必要に応じて調整可能です。</blockquote>
+<h3>マンション</h3>
+<p>単一の資産として、築年数とともに緩やかに減価し、購入時の約66%を下限に近づくモデルです。市況シナリオはこの標準カーブに乗算します。</p>
+<div class="table-wrap"><table><thead><tr><th>ケース</th><th>計算式</th><th>考え方</th></tr></thead><tbody><tr><td><strong>標準</strong></td><td><code>購入価格 × (0.66 + 0.34 × e^(−0.12t))</code></td><td>緩やかに減価し、購入時の約66%へ漸近（例：5年で約85%、35年で約66%）</td></tr><tr><td><strong>上昇ケース</strong></td><td><code>標準(t) × (1 + 0.016t)</code></td><td>標準に市況上昇を上乗せ（年 +1.6%）</td></tr><tr><td><strong>下落ケース</strong></td><td><code>標準(t) × max(0.18, 1 − 0.035t)</code></td><td>標準に市況下落を上乗せ（年 −3.5%、下限は標準の18%）</td></tr></tbody></table></div>
+<h3>一戸建て（土地代と建物代を分けて計算）</h3>
+<p>一戸建ては購入価格を <strong>土地代 ＋ 建物代</strong> に分解して計算します。<br>建物代はユーザーが入力でき（既定 1,500万円）、<code>土地代 = 購入価格 − 建物代</code> となります。</p>
+<ul><li><strong>建物</strong>：物理的な経年劣化として減価します。<strong>市況には左右されません</strong>（全ケース共通）。<ul><li><code>建物(t) = 建物代 × max(0.10, 1 − (0.9 / 22) × t)</code></li><li>→ 約22年で残価10%まで定額で償却し、以降は横ばい。</li></ul></li><li><strong>土地</strong>：市況で変動する要素として、ケースごとに上下します。</li></ul>
+<div class="table-wrap"><table><thead><tr><th>ケース</th><th>計算式</th><th>考え方</th></tr></thead><tbody><tr><td><strong>標準</strong></td><td><code>建物(t) + 土地代</code></td><td>土地は購入時の価格を維持（横ばい）</td></tr><tr><td><strong>上昇ケース</strong></td><td><code>建物(t) + 土地代 × (1 + 0.012t)</code></td><td>土地に市況上昇を上乗せ（年 +1.2%）</td></tr><tr><td><strong>下落ケース</strong></td><td><code>建物(t) + 土地代 × max(0.45, 1 − 0.022t)</code></td><td>土地に市況下落を上乗せ（年 −2.2%、下限は購入時土地代の45%）</td></tr></tbody></table></div>
+<blockquote>土地は建物全体（マンション）より値動きが穏やかと想定し、市況の上下率をマンションより小さめに設定しています。</blockquote>
+<hr>
+<h2>残存検討項目（今後の検討メモ）</h2>
+<p>これまでに作成した資料で、住宅取得の論点は以下のようにカバーしてきた。</p>
+<ul><li>物件価格の見通し → <a href="川崎市宮前区_物件価格見通し.html">川崎市宮前区_物件価格見通し.md</a></li><li>金利・団信・変動金利の見通し → <a href="住宅ローン金利_団信オプションと変動金利見通し.html">住宅ローン金利_団信オプションと変動金利見通し.md</a></li><li>購入時諸費用・保有コスト・売却費用 → <a href="住宅ローン以外でかかる費用.html">住宅ローン以外でかかる費用.md</a></li><li>もらえるお金・減税（住宅ローン控除/補助金/会社利子補給など） → <a href="住宅取得でもらえるお金・減税の試算.html">住宅取得でもらえるお金・減税の試算.md</a></li><li>家賃と物件価格の連動（賃貸の長期評価の前提） → <a href="家賃と物件価格の関係.html">家賃と物件価格の関係.md</a></li><li>買う vs 借りる の総費用比較（Webツール②＝ compare.html） → 条件から「もらえるお金」を算出し、保有コスト・売却手残り・住み替えまで反映（純粋計算は <a href="calc.js">calc.js</a>、回帰テストは <a href="compare.test.js">compare.test.js</a>）</li></ul>
+<p>その上で、<strong>まだ十分に検討できていない論点</strong>を以下に残す。上から順に、判断への影響が大きいと思われるもの。</p>
+<h3>A. シミュレーション（このツール）自体の改善余地</h3>
+<p>残債カーブと家計の実態に効く要素のうち、実装済み（✅）と未着手（⬜）を区別する：</p>
+<ul><li>✅ <strong>頭金／借入額の分離</strong>：頭金（自己資金）を入力し、借入額＝価格−頭金を自動算出（ページ①・②とも対応）。</li><li>✅ <strong>変動金利シナリオの残債・返済額への反映</strong>＋<strong>5年ルール・125%ルール</strong>：金利上昇シナリオ（低金利維持／緩やか上昇／大幅上昇）と返済額見直し方式（大手＝5年125%／ネット＝半年ごと）を <a href="calc.js">calc.js</a> の <code>simulateLoan</code> で実装。ページ②もこのエンジンを共有。</li><li>✅ <strong>ランニングコスト・売却諸費用の織り込み</strong>：ページ②（compare.html）で毎月の保有費・2年ごとの費用・売却時諸費用（約4%）を反映し、「期末の売却手残りを差し引いた実質総費用」で賃貸と比較できる。</li><li>✅ <strong>もらえるお金の条件算出</strong>：新築/中古・省エネ性能・世帯区分・借入形態（単独/ペア）・年収から、住宅ローン控除（年末残高×0.7%と限度額・税額キャパの最小値を年次で積み上げ）・省エネ補助・固定資産税の新築軽減を算出（<a href="calc.js">calc.js</a> の <code>gains</code>）。<strong>①にも「もらえるお金」カードを追加</strong>し、②で設定した条件を読み取って表示（<code>HomeLoan.compareStore</code> 経由で両ページ共有）。</li><li>✅ <strong>繰上返済</strong>：一時金（指定年に複数可）＋毎年定額に対応。<strong>期間短縮（総利息減・完済前倒し）／返済額軽減（毎月減）</strong>をトグルで選択（<a href="calc.js">calc.js</a> の <code>simulateLoan</code>）。①で設定すると②の購入総費用・損益分岐にも反映（繰上の現金支出も総費用に計上）。</li><li>⬜ <strong>返済方式</strong>：元利均等／元金均等の選択。現状は元利均等のみ。元金均等は初期の残債の減りが速い。</li><li>⬜ <strong>ボーナス返済・諸費用ローンの有無</strong>の入力。</li></ul>
+<h3>B. 家計・ライフプランとの整合（数字はあっても「払い続けられるか」の視点）</h3>
+<ul><li><strong>金利タイプの最終選択</strong>：金利の見通し・タイプ別比較は <a href="住宅ローン金利_団信オプションと変動金利見通し.html">住宅ローン金利_団信オプションと変動金利見通し.md</a> にあるが、<strong>この家計として変動・固定（期間選択／全期間）のどれを選ぶか、ペアローンで夫婦が別タイプに分けるか</strong>の意思決定は未確定。長期保有・教育費の山を抱える前提で、返済額の確定性（固定）と低金利メリット（変動）のどちらを取るかは家計方針として決めておきたい。</li><li><strong>返済負担率と年収倍率</strong>：年収に対する年間返済額の比率（一般に20〜25%以内が目安）と、借入額／年収倍率の妥当性。世帯年収（夫650＋妻400）前提が、<strong>妻の産休・育休・時短で一時的に下がる</strong>局面に耐えるか。</li><li><strong>教育費</strong>：子ども2人を希望。1人あたり進路（公立中心でも約1,000万円、私立理系等でさらに増）で、ローン返済と並行できるか。教育費のピーク（高校〜大学）と残債・修繕費の谷が重なる時期に注意。</li><li><strong>完済年齢と老後</strong>：28歳で35年ローンだと<strong>完済63歳</strong>。定年（60／65歳）後にローンが残る場合の原資、退職金充当の是非、繰上返済での完済前倒し。</li><li><strong>賃貸 vs 購入</strong>：🟡 <strong>着手済み</strong>（compare.html）。今の家賃・更新料・初期費用と、購入後の総コスト（返済＋ランニング＋税−控除・補助−売却手残り）を長期比較し、損益分岐の年を表示。家賃は <a href="家賃と物件価格の関係.html">家賃と物件価格の関係.md</a> の調査を踏まえ「物件価格に弱く・遅れて連動（連動係数）」「住み替え時のみ市況へ乗り換え＋初期費用再発生」でモデル化。<strong>残課題</strong>：勤務先の家賃補助（社宅・住宅手当が35歳まである旨は減税資料で言及）を喪失する効果を、賃貸側コストに織り込む。</li></ul>
+<h3>C. リスク（団信でカバーされない領域を中心に）</h3>
+<ul><li><strong>就業不能・長期療養リスク</strong>：団信は死亡・高度障害・がん等が中心（保障の種類と上乗せ金利は <a href="住宅ローン金利_団信オプションと変動金利見通し.html">住宅ローン金利_団信オプションと変動金利見通し.md</a> で整理済み）。残るのは「<strong>働けなくなるリスク</strong>（就業不能保障を上乗せするか）」を<strong>この家計として最終的に取るか否か</strong>の判断。</li><li><strong>生命保険・医療保険の見直し（団信との重複排除）</strong>：団信は実質的に「ローン残債分の生命保険」になるため、加入中の生命保険・収入保障保険・医療保険と<strong>保障が重複していないか</strong>を購入と同時に棚卸しする。第一子誕生で必要保障額の前提も変わる（団信でローンが消える分、別途の死亡保障は減らせる一方、子の養育・教育費分は積み増しが要る）。がん100%／三大疾病団信を付けるなら既存のがん・医療保険を縮小できる可能性も含めて、保険料全体で最適化したい。</li><li><strong>ペアローン特有のリスク</strong>：<a href="住宅取得でもらえるお金・減税の試算.html">住宅取得でもらえるお金・減税の試算.md</a> でも触れたが、片方死亡時にもう片方の債務が残る（団信の組み方）、<strong>離婚時の財産分与とローン</strong>（共有名義・連帯債務の解消は難しい）。持分割合の設定ミスは贈与税の論点にもなる。</li><li><strong>災害リスクとハザード（宮前区の地区特性）</strong>：多摩丘陵で<strong>がけ地・盛土・土砂災害／浸水のハザードマップ</strong>を物件ごとに確認。火災保険の<strong>水災補償の要否</strong>、地震保険は<strong>火災保険金額の30〜50%の範囲（建物は上限5,000万円）でしか掛けられない</strong>という補償ギャップ（全損でも建物の半分までしか出ない）。マンションは地震での建替え決議リスク、戸建ては地盤・擁壁の維持費。</li><li><strong>旧耐震／管理状態（中古の場合）</strong>：旧耐震（1981年以前）は融資・流動性・地震リスクで不利。マンションは管理組合の健全性・修繕積立金の積立状況。</li></ul>
+<h3>D. 出口戦略・売却時の税</h3>
+<ul><li><strong>譲渡所得税と特例</strong>：<a href="住宅ローン以外でかかる費用.html">住宅ローン以外でかかる費用.md</a> で売却諸費用には触れたが税は未深掘り。居住用財産の<strong>3,000万円特別控除</strong>、所有期間による税率の差（<strong>売却した年の1月1日時点で所有5年以下なら短期譲渡＝約39%、5年超なら長期＝約20%</strong>。実際の所有年数ではなく1月1日基準で判定される点に注意）、買い替え特例、譲渡損失の損益通算。値上がりで売る／値下がりで売る、どちらでも税の扱いが効く。</li><li><strong>賃貸に回す選択肢</strong>：転勤・住み替え時に売らず貸す場合、賃料−（返済＋管理）でキャッシュフローが回るか、住宅ローンから事業用への切替や控除の扱い。</li><li><strong>住み替え（買い替え）動線</strong>：<a href="川崎市宮前区_物件価格見通し.html">川崎市宮前区_物件価格見通し.md</a> の鷺沼再開発（2031／2035年竣工）による相場変動と、売却タイミングの重ね合わせ。</li></ul>
+<h3>E. 物件デューデリ・購入実務</h3>
+<ul><li><strong>借入可能額と審査</strong>：年収・他債務（車・奨学金等）からの上限、ペアローンの審査、転職直後の扱い。</li><li><strong>新築の省エネ等級と補助・控除の連動</strong>：長期優良／ZEH／GX水準の取得は補助金・住宅ローン控除・固定資産税軽減すべてに効く（減税資料参照）。建物仕様を決める段階での意思決定。</li><li><strong>注文住宅の場合のつなぎ融資</strong>（土地先行取得・着工金・中間金）。</li><li><strong>マンションか戸建てかの最終判断</strong>：費用構造（<a href="住宅ローン以外でかかる費用.html">住宅ローン以外でかかる費用.md</a>）・価格の下がり方（<a href="川崎市宮前区_物件価格見通し.html">川崎市宮前区_物件価格見通し.md</a>）・子育て期の広さ／立地の優先順位を統合して判断。</li></ul>
+<blockquote>これらは必要に応じて個別資料に展開するか、シミュレーション機能（特にA）として実装していく候補。</blockquote>
+</main>
+<p class="doc-foot">※ 本資料は調査時点の制度・相場に基づく概算です。実際の数値は物件・金融機関・市況・税制で変わります。</p>
+</body>
+</html>

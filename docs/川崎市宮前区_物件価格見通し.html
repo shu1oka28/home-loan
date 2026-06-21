@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>川崎市宮前区 ── 物件価格の見通し</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Hiragino Sans','Yu Gothic UI','Meiryo',sans-serif;background:#f0f2f5;color:#1a1a2e;line-height:1.8}
+  .doc-header{background:linear-gradient(135deg,#1a1a2e,#16213e);color:#fff;padding:18px 24px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+  .doc-header-inner{max-width:880px;margin:0 auto}
+  .doc-header .site{font-size:.8rem;color:#a8b2c8;letter-spacing:.05em}
+  .doc-header nav{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .doc-header nav a{padding:7px 14px;border-radius:8px;font-size:.82rem;font-weight:700;text-decoration:none;color:#a8b2c8;background:rgba(255,255,255,.08);transition:all .15s}
+  .doc-header nav a:hover{background:rgba(255,255,255,.18);color:#fff}
+  main.doc{max-width:880px;margin:24px auto;padding:32px 36px;background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  main.doc h1{font-size:1.5rem;font-weight:800;margin:0 0 18px;padding-bottom:12px;border-bottom:3px solid #4a6fa5}
+  main.doc h2{font-size:1.2rem;font-weight:800;margin:32px 0 12px;padding-left:12px;border-left:5px solid #4a6fa5}
+  main.doc h3{font-size:1.05rem;font-weight:700;margin:24px 0 10px;color:#2f5596}
+  main.doc h4{font-size:.95rem;font-weight:700;margin:18px 0 8px;color:#444}
+  main.doc p{margin:10px 0}
+  main.doc ul,main.doc ol{margin:10px 0 10px 1.6em}
+  main.doc li{margin:5px 0}
+  main.doc a{color:#3557a0;text-decoration:none;border-bottom:1px solid rgba(53,87,160,.3)}
+  main.doc a:hover{border-bottom-color:#3557a0}
+  main.doc strong{color:#1a1a2e}
+  main.doc code{background:#f0f2f5;border-radius:4px;padding:1px 6px;font-size:.88em;font-family:'SFMono-Regular',Consolas,monospace;color:#c0392b}
+  main.doc hr{border:none;border-top:1px solid #e8eaf0;margin:24px 0}
+  main.doc blockquote{background:#f8f9fc;border-left:4px solid #c5cbd6;border-radius:0 8px 8px 0;padding:12px 16px;margin:14px 0;color:#555;font-size:.92rem}
+  .table-wrap{overflow-x:auto;margin:14px 0}
+  main.doc table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:480px}
+  main.doc th,main.doc td{border:1px solid #e2e5ec;padding:8px 12px;text-align:left;vertical-align:top}
+  main.doc thead th{background:#eef3fb;color:#2f5596;font-weight:700;white-space:nowrap}
+  main.doc tbody tr:nth-child(even){background:#fafbfd}
+  .doc-foot{max-width:880px;margin:0 auto 32px;padding:0 36px;font-size:.78rem;color:#aaa;text-align:center}
+</style>
+</head>
+<body>
+<header class="doc-header"><div class="doc-header-inner">
+  <div class="site">住宅購入シミュレーション ── 算出方法と数値の資料</div>
+  <nav>
+    <a href="index.html">① 残債シミュレーション</a>
+    <a href="compare.html">② 買う vs 借りる</a>
+    <a href="README.html">仕様・資料トップ</a>
+  </nav>
+</div></header>
+<main class="doc">
+<h1>川崎市宮前区 ── 物件価格の見通し</h1>
+<blockquote>作成日: 2026-06-21<br>数値は調査時点（2026年6月）のもの。地価・人口は公的統計、価格動向・将来予測は民間資料に基づきます。<br>本資料は <a href="README.html">README.md</a> の物件価格モデル（標準・上昇・下落の3シナリオ）が、川崎市宮前区の実態に照らして妥当かを検討するためのものです。<br>第1〜3章が <strong>マンション</strong>、第4章が <strong>一戸建て</strong> です（ファイル名を種別非依存にしているのはこのため）。</blockquote>
+<hr>
+<h2>0. 結論サマリー（マンション）</h2>
+<ul><li>宮前区は <strong>2016年以降、地価が一貫して上昇</strong>。直近（2024→2026年）は年+3.4〜+4.7%と上昇が<strong>加速</strong>している。これは全国・首都圏の地価上昇と、<strong>鷺沼駅前再開発（駅前街区2031年度・北街区2035年度竣工予定）</strong>という地域固有の強い材料に支えられている。</li><li>ただし宮前区の<strong>人口は2030年前後にピークを打ち、以降は減少局面</strong>に入ると市が推計（最新の2025年5月推計では市全体のピークが約2030年に前倒し）。少子高齢化（高齢化率約20.7%）も進行中。</li><li>したがって<strong>長期（10〜35年）では、現在の年+4%超という上昇ペースは持続しないと考えるのが妥当</strong>。宮前区の平常時の地価上昇は年+0〜1.6%程度（2016〜2022年実績）で、長期はこの平常値に回帰しつつ「築年数による減価」が効く構図になる。</li><li><strong>README.mdのマンションモデル（66%へ漸近＋市況乗算）は、宮前区にもおおむね適用可能</strong>。ただし宮前区は立地が比較的強いため<strong>床値66%はやや低め</strong>で、駅近物件では70〜75%を想定してもよい。また既定の下落シナリオ（下限18%）は宮前区には悲観的すぎ、上昇シナリオは長期で購入価格超になり非現実的——この2点は調整が要る。</li></ul>
+<hr>
+<h2>1. 物件価格の推移に影響する要素（宮前区マンション）</h2>
+<p>物件価格は大きく「<strong>全国・首都圏に共通するマクロ要因</strong>」と「<strong>宮前区・駅ごとの固有要因</strong>」、そして「<strong>物件自体の要因（築年数・管理など）</strong>」に分解できる。</p>
+<h3>1-1. マクロ要因（首都圏全体）</h3>
+<div class="table-wrap"><table><thead><tr><th>要因</th><th>現状と方向性</th><th>価格への効き方</th></tr></thead><tbody><tr><td>金利</td><td>2026年6月に政策金利1.0%へ。変動金利は緩やかな上昇局面</td><td>金利↑で購入力↓ → 価格の <strong>下押し要因</strong>。ただし上昇は緩やか</td></tr><tr><td>建築費・人件費</td><td>資材高・人手不足で新築の供給コストは高止まり</td><td>新築価格を押し上げ、中古の<strong>下支え要因</strong></td></tr><tr><td>新築供給の減少</td><td>分譲住宅着工が2026年に前年比二桁減の月も</td><td>希少性で中古に<strong>上昇圧力</strong></td></tr><tr><td>二極化</td><td>都心・駅近は上昇、郊外・駅遠は伸び悩み</td><td>同じ区内でも<strong>立地で明暗</strong>が分かれる</td></tr><tr><td>人口（首都圏）</td><td>東京圏への流入は続くが全国は減少</td><td>長期では総需要の <strong>下押し要因</strong></td></tr><tr><td>税制（住宅ローン減税等）</td><td>中古は築年要件・省エネ要件で減税可否が変わる</td><td>要件を満たす物件に<strong>実需プレミアム</strong></td></tr></tbody></table></div>
+<h3>1-2. 宮前区・駅の固有要因</h3>
+<div class="table-wrap"><table><thead><tr><th>要因</th><th>内容</th><th>価格への効き方</th></tr></thead><tbody><tr><td>鉄道アクセス</td><td>東急田園都市線（鷺沼・宮前平・宮崎台）で渋谷・都心へ直通。鷺沼は準急停車・始発もある拠点駅</td><td><strong>強い上昇/下支え要因</strong>。沿線ブランドが効く</td></tr><tr><td>鷺沼駅前再開発</td><td>駅前街区（32階・約133m、商業・市民館・図書館＋住宅約390戸）が<strong>2031年度</strong>、区役所を含む北街区（19階・約89m＋住宅約190戸）が<strong>2035年度</strong>竣工予定。2026年時点で既存建物解体中</td><td>鷺沼周辺の<strong>強い上昇要因</strong>。商業地「鷺沼3丁目」は2026年に+10.9%。ただし駅前に計約580戸の新築が出るため、<strong>短期は近隣中古の競合</strong>にもなり得る</td></tr><tr><td>区内の地価水準</td><td>駅別坪単価は鷺沼157万円 &gt; 向ヶ丘遊園146万円。たまプラーザ（隣接・横浜市青葉区）167万円が天井圏</td><td>鷺沼は区内最高水準、駅から離れると減衰</td></tr><tr><td>人口動態</td><td>現在約22.7万人。市推計で<strong>2030年前後にピーク → 以降減少</strong>。高齢化率20.7%、単身世帯が最多</td><td>中期は微増で<strong>下支え</strong>、長期は<strong>下押し</strong>へ転換</td></tr><tr><td>沿線競争力</td><td>田園都市線の混雑、相鉄直通など他沿線との競合</td><td>沿線ブランド前提の長期予想の感応度要因</td></tr></tbody></table></div>
+<h3>1-3. 物件自体の要因（築年数・管理）</h3>
+<ul><li><strong>築年数</strong>：首都圏の中古マンションは、<strong>築30年頃までほぼ一定ペースで下落し、築31〜35年頃に底打ち</strong>する傾向（東日本レインズ系データ）。築0〜5年を100とすると、目安は <strong>築10年で約84（▲16%）／築20年で約65（▲35%）／築30年前後で半分以下</strong>。</li></ul>
+<p>  → この「築年数カーブ」が、README.mdマンションモデルの<strong>減価項（<code>0.66 + 0.34e^(−0.12t)</code>）が表現しようとしているもの</strong>にあたる。なお<strong>モデルは実勢より下がりにくい</strong>（築20年でモデル約68% vs 実勢約65%、築30年でモデル約67% vs 実勢5割前後）。これはマンション価格に含まれる<strong>土地持分が築年で減価しない</strong>ことの反映でもあり、立地の強い宮前区ではこの緩やかさはある程度正当化できる。</p>
+<ul><li><strong>管理状態・修繕積立金</strong>：築20年超では、修繕積立金の十分さ・大規模修繕の履歴・管理組合の質が価格を大きく左右する。減価カーブ以前に「管理で売れる／売れない」が決まる面がある。</li><li><strong>耐震基準</strong>：旧耐震（1981年以前）物件は流動性・融資面で不利になりやすく、別カーブで評価される。築35年シナリオを語る際の重要な分岐。</li></ul>
+<hr>
+<h2>2. 将来の物件価格の予想（根拠つき）</h2>
+<h3>2-1. 宮前区の地価実績（平均坪単価）</h3>
+<p>下表は土地代データ（tochidai.info）の <strong>総平均系列（公示地価＋基準地価）</strong> で、年ごとの連続性をそろえたもの。</p>
+<div class="table-wrap"><table><thead><tr><th>年</th><th>平均坪単価</th><th>変動率</th></tr></thead><tbody><tr><td>2016</td><td>86.8万円</td><td>+1.01%</td></tr><tr><td>2018</td><td>89.8万円</td><td>+1.60%</td></tr><tr><td>2020</td><td>93.4万円</td><td>+1.09%</td></tr><tr><td>2021</td><td>93.8万円</td><td>+0.12%</td></tr><tr><td>2022</td><td>94.2万円</td><td>+0.44%</td></tr><tr><td>2023</td><td>96.0万円</td><td>+1.53%</td></tr><tr><td>2024</td><td>99.9万円</td><td>+3.40%</td></tr><tr><td>2025</td><td>105.1万円</td><td>+4.52%</td></tr></tbody></table></div>
+<blockquote><strong>2026年（公示地価平均）</strong>：約<strong>105.9万円/坪</strong>（+4.72%）。住宅地+4.5%／商業地+5.9%で、5年連続上昇・区内全地点上昇。<br>※ 2026年の値は「公示地価平均」系列で、上表の総平均系列とは出所が異なる（同列に単純接続できない）。いずれの系列でも<strong>直近の加速トレンド</strong>は共通して読み取れる。</blockquote>
+<p><strong>読み取り</strong>：2016〜2022年は年<strong>+0〜1.6%の緩やかな上昇</strong>。2023年以降は<strong>+3〜5%へ加速</strong>。コロナ後の金融緩和・建築費高騰・再開発期待が重なった「直近の加速局面」とみるのが自然で、<strong>この+4%超ペースが10年20年続くと考えるのは過大</strong>。宮前区の平常値（年+0〜1.6%）が長期の基準線として参考になる。</p>
+<h3>2-2. 将来シナリオ（マンション）</h3>
+<p><strong>前提</strong>：マンションは<strong>単一資産</strong>として、築年数減価に市況シナリオを乗じる（README.md／calc.js の実装どおり。土地・建物は分解しない＝それは戸建てのモデル）。</p>
+<p>下表の「<strong>既定モデル</strong>」はREADMEの式にそのまま <code>t</code> を入れた機械的出力。「<strong>宮前区版</strong>」は、2-3で述べる宮前区向け調整（床値の引き上げ・下落下限の引き上げ・長期上昇率の逓減）を織り込んだ見通し。購入価格＝100。</p>
+<div class="table-wrap"><table><thead><tr><th>シナリオ</th><th>5年</th><th>15年</th><th>35年</th><th>備考</th></tr></thead><tbody><tr><td>標準（既定モデル）</td><td>85</td><td>72</td><td>66</td><td><code>0.66+0.34e^(−0.12t)</code></td></tr><tr><td>標準（宮前区版）</td><td>95〜100</td><td>80〜85</td><td>68〜75</td><td>駅近は上限寄り。再開発・新築供給減が築浅減価を相殺</td></tr><tr><td>上昇（既定モデル）</td><td>91</td><td>89</td><td><strong>104</strong></td><td><code>×(1+0.016t)</code>。35年で購入価格超になり<strong>非現実的</strong></td></tr><tr><td>上昇（宮前区版）</td><td>105〜110</td><td>95</td><td>80超</td><td>長期上昇率を逓減させて補正</td></tr><tr><td>下落（既定モデル）</td><td>70</td><td>34</td><td><strong>12</strong></td><td><code>×max(0.18,1−0.035t)</code>。t≈23年で下限0.18に張り付き急落</td></tr><tr><td>下落（宮前区版・下限0.35）</td><td>87</td><td>68</td><td>50前後</td><td>実需が底堅い区では既定の12%は悲観的すぎる</td></tr></tbody></table></div>
+<p><strong>期間ごとの考え方（宮前区版）</strong></p>
+<div class="table-wrap"><table><thead><tr><th>期間</th><th>標準シナリオの考え方</th><th>価格の方向</th></tr></thead><tbody><tr><td>短期（〜5年, 〜2031）</td><td>再開発進行・新築供給減・建築費高で<strong>横ばい〜微増</strong>。地価+4%/年×5年≈+20%を、築浅減価▲約15%が概ね相殺</td><td>ほぼ横ばい〜やや上</td></tr><tr><td>中期（5〜15年, 〜2041）</td><td>再開発の完成効果（駅前2031・北街区2035）が顕在化する一方、区の人口がピークアウト。築年数減価が効き始め<strong>緩やかな下落</strong>へ</td><td>緩やかに低下</td></tr><tr><td>長期（15〜35年）</td><td>人口減・高齢化が本格化。築30年前後で<strong>底打ち</strong>。立地の良い物件ほど高い水準で下げ止まり</td><td>低下後に底ばい</td></tr></tbody></table></div>
+<h3>2-3. README.mdの変数（マンションモデル）の妥当性検討</h3>
+<p>README.mdの標準式：<code>購入価格 × (0.66 + 0.34 × e^(−0.12t))</code>（上昇 <code>×(1+0.016t)</code>、下落 <code>×max(0.18, 1−0.035t)</code>）</p>
+<div class="table-wrap"><table><thead><tr><th>パラメータ</th><th>README既定</th><th>宮前区マンションでの評価</th><th>提案</th></tr></thead><tbody><tr><td>床値 0.66（66%へ漸近）</td><td>35年で約66%</td><td>レインズ系の「築30年で5割前後」より高めだが、宮前区は<strong>土地持分の価値が強く下げ止まりやすい</strong>ため、66%は<strong>宮前区にはむしろやや低い</strong>（駅近は70%前後が自然）</td><td>駅近 0.70〜0.75 / 駅遠 0.60〜0.66 と立地で振る</td></tr><tr><td>減価速度 0.12（5年で約85%）</td><td>緩やかな漸近</td><td>レインズの総額カーブ（建物込み）より下がりにくいが、これは<strong>モデルが床値で土地分を表現している</strong>ためで理論的には自然。立地の強い宮前区では許容範囲</td><td>0.10〜0.13 で妥当</td></tr><tr><td>上昇率 年+1.6%</td><td>線形に上乗せ</td><td>直近実績(+4%超)より控えめ＝短期は保守的。一方<strong>線形加算のため35年で購入価格超（約104%）になり非現実的</strong>。宮前区の平常値（年+0〜1.6%）とは整合的だが長期は逓減が要る</td><td>短中期は妥当。長期（例15年目以降）は加算率を半減させ逓減</td></tr><tr><td>下落率 年−3.5%（下限0.18）</td><td>35年で標準の18%まで</td><td>宮前区の実需を踏まえると<strong>下限18%（35年で実質約12%）は悲観的すぎる</strong></td><td>下限0.30〜0.40程度が現実的</td></tr></tbody></table></div>
+<p><strong>総括</strong>：README.mdのマンションモデルは<strong>構造（築年数減価×市況シナリオ）として妥当</strong>で、宮前区にそのまま使える。ただし宮前区は<strong>首都圏平均より立地が強い</strong>ため、(1)床値をやや引き上げ、(2)下落シナリオの下限を引き上げ、(3)上昇シナリオの長期上昇率を逓減（35年で100超を抑制）、の3点を調整すると地域実態に近づく。</p>
+<hr>
+<h2>3. 予想の確度（定義と評価）</h2>
+<h3>3-1. 確度の定義</h3>
+<div class="table-wrap"><table><thead><tr><th>確度</th><th>定義</th><th>根拠資料のタイプ</th></tr></thead><tbody><tr><td><strong>★★★ 高</strong></td><td>宮前区そのものの公的「<strong>実績（確定値）</strong>」に直接基づく</td><td>過去の公示地価（国交省）など</td></tr><tr><td><strong>★★☆ 中</strong></td><td>公的な<strong>将来推計</strong>（前提依存）、公的データ＋一般的な民間統計、または近接エリアからの合理的推定</td><td>川崎市の人口推計、レインズ系の築年数別下落率、再開発計画</td></tr><tr><td><strong>★☆☆ 低</strong></td><td>一般論・専門家見解・遠い前提からの外挿。宮前区固有の検証が薄い</td><td>識者の長期予測、全国マクロ論</td></tr></tbody></table></div>
+<blockquote>公的機関の<strong>将来推計</strong>は前提次第で動くため、公的でも上限は★★☆とする（実績の確定値のみ★★★）。</blockquote>
+<h3>3-2. 各予想の確度評価</h3>
+<div class="table-wrap"><table><thead><tr><th>予想・論点</th><th>確度</th><th>理由</th></tr></thead><tbody><tr><td>宮前区の地価は2016年以降上昇、直近は+4%超（実績）</td><td><strong>★★★ 高</strong></td><td>国交省公示地価・川崎市公表という宮前区そのものの公的実績</td></tr><tr><td>直近の「+4%超への加速」という解釈</td><td><strong>★★☆ 中</strong></td><td>実績値は確定だが、系列差（公示／基準／総平均）があり加速度の解釈には幅</td></tr><tr><td>人口は2030年前後にピーク→以降減少</td><td><strong>★★☆ 中</strong></td><td>川崎市の将来人口推計。公的だが推計（旧推計は2035年・23.8万人、最新2025年5月で前倒し）で前提依存</td></tr><tr><td>鷺沼再開発が周辺価格を押し上げ（2031/2035年度竣工）</td><td><strong>★★☆ 中</strong></td><td>事業計画・竣工予定は公的だが、価格への寄与度と新築供給の競合影響は推定</td></tr><tr><td>短期は横ばい〜微増</td><td><strong>★★☆ 中</strong></td><td>直近の公的地価トレンド＋市況の延長。金利次第の不確実性あり</td></tr><tr><td>築年数による減価カーブ（築30年で底打ち）</td><td><strong>★★☆ 中</strong></td><td>レインズ系の首都圏実績だが、宮前区限定の築年別データではない</td></tr><tr><td>長期（15〜35年）の具体的な価格水準</td><td><strong>★☆☆ 低</strong></td><td>人口・金利・再開発波及の不確実性が累積。方向性は言えるが水準は幅が大きい</td></tr><tr><td>下落シナリオの底値（宮前区版50%前後）</td><td><strong>★☆☆ 低</strong></td><td>危機想定＋下限の主観調整で、宮前区固有の検証が薄い</td></tr></tbody></table></div>
+<blockquote><strong>確度に関する注記</strong>：宮前区そのものの「過去の地価実績」は★★★。一方、人口推計や再開発の価格寄与など<strong>将来推計・解釈は★★☆以下</strong>に置く。これらを「中古マンションの将来価格」に変換する部分（築年数減価・市況乗算）は宮前区限定の時系列が乏しく、期間が長くなるほど不確実性が累積して確度が下がる。</blockquote>
+<hr>
+<h2>参考にしたWebサイト・資料</h2>
+<h3>地価（公的データ中心）</h3>
+<ul><li><a href="https://tochidai.info/kanagawa/kawasaki-miyamae/">川崎市宮前区の土地価格相場・公示地価・基準地価マップ・坪単価（2026年）｜土地代データ</a></li><li><a href="https://www.city.kawasaki.jp/230/page/0000038652.html">川崎市：地価公示・地価調査</a></li><li><a href="https://article.yahoo.co.jp/detail/95b115f117b78d061ee0a6df7896a7dabc2026fc">【川崎市宮前区】地価公示 宮前区 5年連続上昇 区内全地点で上昇（Yahoo!ニュース）</a></li><li><a href="https://www.livable.co.jp/baikyaku/tochi/chika/area-kanagawa/a14136/">神奈川県川崎市宮前区の土地価格相場を調べる（公示地価・基準地価）｜東急リバブル</a></li></ul>
+<h3>人口・将来推計（公的データ中心）</h3>
+<ul><li><a href="https://www.city.kawasaki.jp/miyamae/page/0000031983.html">川崎市宮前区：宮前区の世帯数・人口</a></li><li><a href="https://www.city.kawasaki.jp/170/page/0000177098.html">川崎市：川崎市総合計画の改定に向けた将来人口推計（2025年5月）</a></li><li><a href="https://towncheck.jp/areas/14136/detail">神奈川県川崎市宮前区の人口・世帯｜タウンチェック</a></li></ul>
+<h3>鷺沼駅前再開発</h3>
+<ul><li><a href="https://www.city.kawasaki.jp/500/page/0000096236.html">川崎市：鷺沼駅周辺地区のまちづくり</a></li><li><a href="https://www.tokyu.co.jp/company/news/pdf/20250724-saginuma-t.pdf">駅まち一体の鷺沼駅前再開発（東急 2025/7/24 PDF）</a></li><li><a href="https://shutten-watch.com/kantou/24281">鷺沼駅前地区市街地再開発事業 竣工予定｜出店ウォッチ</a></li><li><a href="https://www.sumai-surfin.com/columns/mansion-knowledge/redevelopment-saginuma">鷺沼駅の再開発でマンションの資産価値はどうなる？｜住まいサーフィン</a></li></ul>
+<h3>中古マンションの市況・築年数別下落率（民間統計）</h3>
+<ul><li><a href="https://journal.zerorenovation.co.jp/apartment/price-drop-second-hand-apartments/">中古マンションの値下がりは築25年が目安｜ゼロリノベジャーナル</a></li><li><a href="https://www.homes.co.jp/satei/media/entry/column001">マンション価格の下落はいつ？2026〜2030年の見通し｜ホームズ</a></li><li><a href="https://www.sumai1.com/useful/plus/market/plus_0322.html">首都圏中古マンション価格、都心と郊外で二極化｜三菱UFJ不動産販売</a></li><li><a href="https://www.homes.co.jp/satei/media/entry/realestate-in-2030">「高くて家を買えない」はいつまで続く？2030〜2040年の住宅事情｜ホームズ</a></li></ul>
+<hr>
+<h2>4. 一戸建て（宮前区）</h2>
+<p>戸建ては <strong>土地代＋建物代</strong> に分解して評価する（README.md／calc.js の戸建てモデル）。建物は物理的に経年劣化し市況に左右されない一方、土地は市況で動く——という構造が、戸建ての価格を読むうえで本質的に重要。<strong>宮前区は田園都市線沿線で土地値が底堅い</strong>ため、総額に占める土地ウェイトが高く、マンションより「立地で持ちこたえる」傾向が強い。</p>
+<h3>4-1. 宮前区の戸建て相場（実態）</h3>
+<div class="table-wrap"><table><thead><tr><th>項目</th><th>値・傾向</th><th>出所タイプ</th></tr></thead><tbody><tr><td>中古戸建ての価格帯</td><td>おおむね<strong>4,000万〜6,000万円</strong>（土地面積115〜216㎡・建物90〜105㎡が中心）</td><td>民間ポータル</td></tr><tr><td>直近の価格推移</td><td>標準的な物件で<strong>直近3年で約+15%</strong>上昇（≒年+5%弱、マンション・地価と同方向）</td><td>民間統計</td></tr><tr><td>住宅地の土地単価</td><td>公示地価で<strong>約97万円/坪（29.3万円/㎡）、+4.5%</strong>（鷺沼など駅近は157万円/坪）</td><td>公示地価（公的）</td></tr></tbody></table></div>
+<p>→ 戸建て総額のうち<strong>土地が大半を占める</strong>（例：5,000万円の戸建てで建物1,500万・土地3,500万なら土地70%）。宮前区は土地単価が高いぶん<strong>土地比率がさらに高くなりやすい</strong>。</p>
+<h3>4-2. 建物の減価（物理劣化・市況非依存）</h3>
+<ul><li><strong>法定耐用年数</strong>：木造の法定耐用年数は <strong>事業用（賃貸）22年・居住用（マイホーム）33年（22年×1.5）</strong>（国税庁）。本モデルの「22年」は法定値そのものではなく、<strong>市場で建物評価が築20年強でほぼ底になる実勢</strong>に対応するものと読むのが正確（マイホームの簿価計算は33年ベースなので、22年を法定根拠として持ち出すのは筋が悪い）。</li><li><strong>市場の実勢</strong>：モデル式では築20年で約2割弱（18%）、22年で約1割。実勢でも<strong>築20年で建物価値は新築の約1〜2割</strong>まで下がり、以降は<strong>ほぼ土地値での取引</strong>になる。住める寿命は一般に30年程度とされるが、価格としての建物評価は20年強でほぼ底。</li><li><strong>README建物モデルの妥当性</strong>：<code>建物(t) = 建物代 × max(0.10, 1 − (0.9/22)·t)</code>（22年で残価10%まで定額償却、以降横ばい）は、<strong>市場実勢（築20年で約1〜2割）とよく整合</strong>する。物理劣化は市況非依存で予測しやすく、<strong>マンションの減価項より相対的に確度が高い</strong>。ただし宮前区固有の実績時系列ではなく全国一般則のため、確度の絶対水準は★★☆（4-5参照）。</li></ul>
+<h3>4-3. 土地の市況（変動要素）</h3>
+<p>土地はマンションの地価議論（第2章）とまったく同じ材料で動く。宮前区は<strong>2016年以降一貫して上昇、直近+4%超</strong>。鷺沼再開発・沿線ブランドが下支えする一方、<strong>2030年前後の人口ピークアウト</strong>以降は長期の下押し要因。<br>→ READMEの土地モデルは「標準＝横ばい／上昇＝年+1.2%／下落＝年−2.2%（下限0.45）」。宮前区の実態に照らすと、<strong>短期は実勢（+4%超）より保守的</strong>、<strong>下限0.45は土地が底堅い宮前区にはやや悲観的</strong>（マンションの下落下限と同様、0.50〜0.60でも可）。</p>
+<h3>4-4. 将来シナリオ（戸建て・購入価格＝100、土地70/建物30で例示）</h3>
+<p>建物は全ケース共通で減価（35年で建物代の約10%＝総額の約3pt残）。土地のみケース差。下表の「既定モデル」はcalc.jsの式どおりの値、「宮前区版」は土地の底堅さ・長期上昇率の逓減を織り込んだ見通し。</p>
+<div class="table-wrap"><table><thead><tr><th>シナリオ</th><th>5年</th><th>15年</th><th>35年</th><th>考え方</th></tr></thead><tbody><tr><td>標準（既定モデル）</td><td>94</td><td>82</td><td>73</td><td>建物減価＋土地横ばい（土地は減価しないため緩やか）</td></tr><tr><td>標準（宮前区版）</td><td>95〜100</td><td>80〜88</td><td>73〜80</td><td>土地が底堅く下支え。駅近は上限寄り</td></tr><tr><td>上昇（既定モデル）</td><td>98</td><td>94</td><td><strong>102</strong></td><td><code>土地×(1+0.012t)</code>。35年で購入価格超になり<strong>非現実的</strong>（マンション同様）</td></tr><tr><td>上昇（宮前区版）</td><td>100〜108</td><td>90〜95</td><td>80〜85</td><td>長期は上昇率を逓減させて補正</td></tr><tr><td>下落（既定モデル・下限0.45）</td><td>86</td><td>58</td><td>35</td><td><code>土地×max(0.45,1−0.022t)</code>。土地が床値0.45へ漸近</td></tr><tr><td>下落（宮前区版・下限0.55）</td><td>86</td><td>58</td><td>42前後</td><td>下限を0.55へ引き上げ土地の底堅さを反映（下限0.55が効くのはt≈20年以降で、それまでは既定と同じ）</td></tr></tbody></table></div>
+<blockquote>戸建ては<strong>建物が早期にほぼ無価値化する一方、価格の下げ止まりは土地値が決める</strong>。宮前区は土地が強いので、<strong>マンションより総額の下げ止まりが高くなりやすい</strong>（築古でも土地値が残る）。逆に言えば、<strong>建物にお金をかけた物件ほど築20年で目減りが大きい</strong>点に注意。<br>※ 下限の引き上げ（0.45→0.55）は中央値的な仮置き。calc.jsの <code>landDownFactor</code> は全物件共通の単一係数なので、宮前区向けに変えるなら<strong>実装側の分岐が必要</strong>。</blockquote>
+<h3>4-5. README変数（戸建てモデル）の妥当性と確度</h3>
+<div class="table-wrap"><table><thead><tr><th>論点</th><th>評価</th><th>確度</th></tr></thead><tbody><tr><td>建物：22年で残価10%・以降横ばい</td><td><strong>妥当</strong>。市場実勢（築20年で約1〜2割）と整合</td><td><strong>★★☆</strong>（全国実勢ベースで宮前区固有の実績ではないため定義上★★☆が上限。ただし市況非依存で予測精度は高く、マンション減価項より相対的に確度は高い）</td></tr><tr><td>建物代の既定1,500万円</td><td>宮前区は土地値が高く、中古戸建ての建物比率は低め。築浅・大型なら2,000万前後もあり得るが<strong>入力可なので運用で対応</strong>。既定値としては妥当</td><td>★★☆</td></tr><tr><td>土地：標準＝横ばい</td><td>宮前区は実際は上昇中のため<strong>短期は保守的</strong>。長期回帰の前提としては妥当</td><td>★★☆（将来推計）</td></tr><tr><td>土地：上昇+1.2%/年</td><td>直近実績(+4%超)より控えめ＝短期保守的、長期は妥当</td><td>★★☆</td></tr><tr><td>土地：下落−2.2%/下限0.45</td><td>宮前区は土地が底堅く、<strong>下限0.45はやや悲観的</strong>（0.50〜0.60が現実的）</td><td>★☆☆（危機外挿＋主観調整）</td></tr><tr><td>戸建ての長期総額水準</td><td>方向性（土地値で下げ止まり）は言えるが水準は幅が大きい</td><td>★☆☆</td></tr></tbody></table></div>
+<p><strong>総括</strong>：戸建てモデルは<strong>構造（建物＝物理減価・市況非依存／土地＝市況変動）が宮前区の実態に非常によく合う</strong>。とくに建物の減価は市場実勢とよく一致しており、<strong>マンションの減価項より（相対的に）確度が高い</strong>。調整するなら土地の下落下限を0.45→0.50〜0.60へ引き上げる程度。土地ウェイトが高い宮前区戸建ては、<strong>マンション以上に「立地が価格を守る」</strong>資産といえる。</p>
+<blockquote>⚠️ <strong>前提と戸建て固有リスク</strong>：本モデルの「土地値で下げ止まる」という結論は、<strong>再建築可・整形地・新耐震（できれば2000年基準）・非ハザード</strong>の標準的な物件を前提とする。次に該当する土地は前提が崩れ、土地評価が大きく減価し得る——<br>- <strong>再建築不可・接道不良</strong>（建築基準法42・43条）：土地評価が半値以下になることもあり、「土地横ばい」前提が成立しない。戸建て最大の固有リスク。<br>- <strong>旧耐震（1981年以前）／2000年基準未満の木造</strong>：融資・流動性・価格に直結。<br>- <strong>土砂災害警戒区域・浸水ハザード／擁壁・がけ条例</strong>：宮前区は多摩丘陵の造成宅地が多く、擁壁のやり直し費用は建物減価とは別軸の負担。<br>- <strong>築古の解体費</strong>：建物評価が10%で止まらず、古家付き＝更地価格マイナス解体費（建物がマイナス資産）になるケースもある。<br>- <strong>土地の形状・間口・私道負担</strong>：旗竿地・不整形・私道負担は減価、広い整形地は分筆で出口が増え有利。</blockquote>
+<hr>
+<h2>参考にしたWebサイト・資料（戸建て・追加分）</h2>
+<h3>戸建て相場（宮前区）</h3>
+<ul><li><a href="https://www.rehouse.co.jp/buy/kodate/prefecture/14/city/14136/">川崎市宮前区の一戸建て購入情報｜三井のリハウス</a></li><li><a href="https://lifullhomes-index.jp/info/areas/kanagawa-pref/kawasaki_miyamae-city/sale/kodate/chuko/">神奈川県川崎市宮前区で中古一戸建てを買う-価格相場や推移｜LIFULL HOME'S 住まいインデックス</a></li><li><a href="https://www.athome.co.jp/kodate/souba/kanagawa/kawasaki_miyamae-city/">川崎市宮前区の一戸建て・分譲住宅の価格相場｜アットホーム</a></li></ul>
+<h3>建物の減価・木造耐用年数</h3>
+<ul><li><a href="https://sumai-value.jp/magazine/basics/25/">22年で建物の価値が0円になる？｜すまいValue</a></li><li><a href="https://www.livable.co.jp/l-note/question/s16033/">木造住宅の耐用年数は33年？減価償却や査定との関連を解説｜東急リバブル</a></li><li><a href="https://www.homes.co.jp/satei/media/entry/cont/sale_00025">築20年以上の戸建て売却「価値なし」は本当？相場・税金・注意点｜ホームズ</a></li><li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2109_qa.htm">No.2109 減価償却（耐用年数）｜国税庁</a></li></ul>
+</main>
+<p class="doc-foot">※ 本資料は調査時点の制度・相場に基づく概算です。実際の数値は物件・金融機関・市況・税制で変わります。</p>
+</body>
+</html>

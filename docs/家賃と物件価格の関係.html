@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>家賃は物件価格と連動するか ── 賃貸 vs 購入シミュレーションのための調査メモ</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Hiragino Sans','Yu Gothic UI','Meiryo',sans-serif;background:#f0f2f5;color:#1a1a2e;line-height:1.8}
+  .doc-header{background:linear-gradient(135deg,#1a1a2e,#16213e);color:#fff;padding:18px 24px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+  .doc-header-inner{max-width:880px;margin:0 auto}
+  .doc-header .site{font-size:.8rem;color:#a8b2c8;letter-spacing:.05em}
+  .doc-header nav{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .doc-header nav a{padding:7px 14px;border-radius:8px;font-size:.82rem;font-weight:700;text-decoration:none;color:#a8b2c8;background:rgba(255,255,255,.08);transition:all .15s}
+  .doc-header nav a:hover{background:rgba(255,255,255,.18);color:#fff}
+  main.doc{max-width:880px;margin:24px auto;padding:32px 36px;background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  main.doc h1{font-size:1.5rem;font-weight:800;margin:0 0 18px;padding-bottom:12px;border-bottom:3px solid #4a6fa5}
+  main.doc h2{font-size:1.2rem;font-weight:800;margin:32px 0 12px;padding-left:12px;border-left:5px solid #4a6fa5}
+  main.doc h3{font-size:1.05rem;font-weight:700;margin:24px 0 10px;color:#2f5596}
+  main.doc h4{font-size:.95rem;font-weight:700;margin:18px 0 8px;color:#444}
+  main.doc p{margin:10px 0}
+  main.doc ul,main.doc ol{margin:10px 0 10px 1.6em}
+  main.doc li{margin:5px 0}
+  main.doc a{color:#3557a0;text-decoration:none;border-bottom:1px solid rgba(53,87,160,.3)}
+  main.doc a:hover{border-bottom-color:#3557a0}
+  main.doc strong{color:#1a1a2e}
+  main.doc code{background:#f0f2f5;border-radius:4px;padding:1px 6px;font-size:.88em;font-family:'SFMono-Regular',Consolas,monospace;color:#c0392b}
+  main.doc hr{border:none;border-top:1px solid #e8eaf0;margin:24px 0}
+  main.doc blockquote{background:#f8f9fc;border-left:4px solid #c5cbd6;border-radius:0 8px 8px 0;padding:12px 16px;margin:14px 0;color:#555;font-size:.92rem}
+  .table-wrap{overflow-x:auto;margin:14px 0}
+  main.doc table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:480px}
+  main.doc th,main.doc td{border:1px solid #e2e5ec;padding:8px 12px;text-align:left;vertical-align:top}
+  main.doc thead th{background:#eef3fb;color:#2f5596;font-weight:700;white-space:nowrap}
+  main.doc tbody tr:nth-child(even){background:#fafbfd}
+  .doc-foot{max-width:880px;margin:0 auto 32px;padding:0 36px;font-size:.78rem;color:#aaa;text-align:center}
+</style>
+</head>
+<body>
+<header class="doc-header"><div class="doc-header-inner">
+  <div class="site">住宅購入シミュレーション ── 算出方法と数値の資料</div>
+  <nav>
+    <a href="index.html">① 残債シミュレーション</a>
+    <a href="compare.html">② 買う vs 借りる</a>
+    <a href="README.html">仕様・資料トップ</a>
+  </nav>
+</div></header>
+<main class="doc">
+<h1>家賃は物件価格と連動するか ── 賃貸 vs 購入シミュレーションのための調査メモ</h1>
+<blockquote>作成日: 2026-06-21<br><a href="compare.html">compare.html</a>（買う vs 借りる）で「長期間ずっと賃貸だと家賃はどう動くか」を決めるための調査。<br>結論を先に：<strong>家賃は物件価格と「弱く・遅れて」連動する（完全連動はしない）</strong>。モデルでは「物件価格の上昇の一部だけが、時間差で家賃に乗る」と置くのが実態に近い。</blockquote>
+<hr>
+<h2>0. 結論サマリー</h2>
+<div class="table-wrap"><table><thead><tr><th>論点</th><th>結論</th></tr></thead><tbody><tr><td>家賃は物件価格に連動するか</td><td><strong>長期的には同じ方向に動くが、連動は弱く・遅れる</strong>（家賃は不動産価格の「遅行指数」）</td></tr><tr><td>どのくらい遅れ／弱いか</td><td>物件価格が大きく上がった局面でも家賃の上昇はその一部にとどまる。都心の表面利回りは <strong>2008年 約5.6% → 2025年 約2.8%</strong> まで低下＝<strong>価格は約2倍になったのに家賃はそれほど上がっていない</strong></td></tr><tr><td>なぜ連動が弱いのか</td><td>① 家賃の<strong>粘着性</strong>（継続的合意で成り立つため変化が遅い）② 過去30年の物価安定で<strong>据え置き慣行</strong>が定着 ③ <strong>借地借家法32条</strong>で既存入居者の値上げが法的に難しい</td></tr><tr><td>既存入居者の更新時に家賃は上がるか</td><td><strong>原則ほとんど上がらない</strong>。貸主は更新時に増額請求できるが、借主に拒否権があり、正当事由の立証が必要</td></tr><tr><td>引っ越し・住み替えのときは</td><td><strong>新規募集賃料は市況（≒物件価格）を反映</strong>するため、住み替えのたびに当時の相場（やや上がった水準）に乗り換わる</td></tr><tr><td><strong>モデルでの推奨</strong></td><td>家賃は「<strong>物件価格上昇率 × 連動係数（30〜50%程度）</strong>」だけ、<strong>2年ごとの更新を契機に段階的に</strong>改定する。連動係数で「家賃は価格ほど上がらない」遅れ・弱さを表現する</td></tr></tbody></table></div>
+<hr>
+<h2>1. 家賃は物件価格の「遅行指数」</h2>
+<ul><li>賃料（家賃）は、<strong>継続的な合意</strong>（既存契約の積み重ね）で水準が決まるため、<strong>価格変動への反応が遅く・鈍い＝粘着性</strong>がある。物件の売買価格が先に動き、家賃は<strong>後から少しずつ追いかける</strong>。</li><li>実際、家賃指数は2019年に底を打った後、地価・物件価格の上昇を<strong>後追い</strong>して緩やかに上がり始めた、という整理がされている。</li><li>つまり「マンション価格が上がった＝同じだけ家賃も上がる」ではなく、<strong>価格上昇の一部が、数年遅れて家賃に乗る</strong>のが実態。</li></ul>
+<h2>2. 「価格は上がったのに家賃はそれほど」── 利回り低下が証拠</h2>
+<ul><li>表面利回り＝<strong>年間家賃 ÷ 物件価格</strong>。価格と家賃が完全連動なら利回りは一定のはず。</li><li>ところが東京都心3区（千代田・中央・港）の表面利回りは、おおむね <strong>2008年の約5.6% → 2025年半ばの約2.8%</strong> へ低下。</li><li>これは<strong>価格が家賃よりはるかに速く・大きく上がった</strong>こと（価格は約2倍、家賃はそこまで上がらず）を意味する。<strong>＝価格と家賃の連動は弱い</strong>。</li><li>近年は都心ファミリー向けで家賃も上昇局面に入っている（例：23区ファミリー向けが1年で数万円上昇との調査）。ただしそれでも<strong>価格の上がり方には追いついていない</strong>。</li></ul>
+<h2>3. 既存入居者の家賃は更新時に上がりにくい（法的背景）</h2>
+<ul><li><strong>借地借家法32条</strong>：貸主は ①租税等の負担増減 ②<strong>土地建物価格の上昇/低下など経済事情の変動</strong> ③近傍同種の賃料との比較で不相当、のいずれかがあれば賃料増額を請求できる。</li><li>しかし<strong>借主に拒否権</strong>があり、合意に至らなければ、増額を正当とする<strong>裁判が確定するまで借主は従来額（相当と認める額）を払い続けられる</strong>。</li><li>過去30年の物価安定で「更新では家賃を据え置く」慣行が定着。<strong>＝住み続ける限り、価格が上がっても自分の家賃はあまり上がらない</strong>（借主に有利）。</li><li>逆に言えば、<strong>家賃上昇のリスクが顕在化するのは「引っ越して新しい部屋を新規賃料で借り直すとき」</strong>。新規募集賃料は市況（価格）を反映するため、住み替えのたびに当時の相場に乗り換わる。</li></ul>
+<h2>4. シミュレーションへの落とし込み（<a href="compare.html">compare.html</a> の設計）</h2>
+<p>「ずっと賃貸」を長期で評価するとき、家賃の置き方を2通り用意する：</p>
+<ol><li><strong>固定上昇率モード</strong>：家賃は毎年一定率（例 0〜1%/年）で上昇。シンプルだが価格との関係は表現しない。</li><li><strong>物件価格連動モード（推奨・既定）</strong>：<ul><li><strong>2年ごとの更新を契機</strong>に家賃を段階的に改定（毎年こまかく動かさない＝粘着性の表現）。</li><li>改定幅は <strong>物件価格の上昇率 × 連動係数（パススルー率）</strong> とする。</li><li><strong>連動係数は 30〜50% を既定</strong>にする。これが本調査の核心で、「<strong>家賃は物件価格ほどは上がらない（弱く・遅れて連動）</strong>」を1つの係数で表現するもの。利回り低下の事実（価格2倍に対し家賃はそこまで上がらない）と整合する。</li><li>連動係数 100% にすると「価格と完全連動（利回り一定）」という非現実的な上限ケース、0% にすると「家賃据え置き」になる。<strong>現実は両極の間で、低め（粘着的）</strong>。</li></ul></li></ol>
+<blockquote>⚠️ モデル上の注意：購入した<strong>自分の物件価格は築年とともに減価</strong>する（<a href="calc.js">calc.js</a> の減価モデル）が、<strong>賃貸の家賃が連動する先は「市況（同等の築浅物件の相場）」</strong>であって、自分が買った1戸の減価ではない。したがって家賃連動は「物件の減価カーブ」ではなく「<strong>市況の価格上昇率</strong>」に紐づけるのが正しい。compare.html もこの考え方で実装する。</blockquote>
+<hr>
+<h2>5. 出典</h2>
+<ul><li><a href="https://www.token.co.jp/estate/column/lease-business-news/93/">家賃値上げの時代が到来？家賃を上げる3つの条件と方法（東建）</a> … 家賃の粘着性・据え置き慣行・遅行指数</li><li><a href="https://www.kentaku.co.jp/estate/navi/column04/post_264.html">賃貸経営におけるインフレの影響（大東建託 土地活用ナビ）</a></li><li><a href="https://www.stat.go.jp/library/faq/faq17/faq17a05.html">家賃の消費者物価指数（総務省統計局 FAQ）</a></li><li><a href="https://miyakoanshinsumai.com/faq/faq-20/">賃貸借契約の更新で家賃を値上げといわれたら（京すまいの情報ひろば）</a></li><li><a href="https://www.nikkei.com/article/DGXZQOUB188KU0Y6A210C2000000/">家賃引き上げ、根拠を確認 普通借家は直ちに契約終了せず（日本経済新聞）</a></li><li><a href="https://www.homes.co.jp/cont/rent/rent_00378/">家賃の値上げを通告されたときの対処法（LIFULL HOME'S）</a> … 借地借家法32条・借主の拒否権</li><li><a href="https://nao-lawoffice.jp/venture-startup/real-estate/request-for-rent-increase.php">賃料増額請求における事情変更の法的根拠（弁護士解説）</a></li><li><a href="https://www.sumai1.com/useful/plus/market/plus_0312.html">利回りでみる首都圏中古マンションの市場動向（三菱UFJ不動産販売）</a> … 表面利回りの低下＝価格と家賃の乖離</li><li><a href="https://www.smtri.jp/market/mansion/">マンション賃料インデックス（三井住友トラスト基礎研究所）</a></li><li><a href="https://lifull.com/news/32569/">賃料上昇が止まらない東京23区（LIFULL HOME'Sマーケットレポート）</a></li><li><a href="https://www.kantei.ne.jp/report/category/rent/">賃料月別推移（東京カンテイ）</a></li></ul>
+</main>
+<p class="doc-foot">※ 本資料は調査時点の制度・相場に基づく概算です。実際の数値は物件・金融機関・市況・税制で変わります。</p>
+</body>
+</html>
